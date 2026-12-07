@@ -4,6 +4,10 @@ const envSchema = z.object({
   // Database
   DATABASE_URL: z.string().url(),
 
+  // Authentication mode (Firebase remains the compatibility default).
+  AUTH_MODE: z.enum(['firebase', 'local']).default('firebase'),
+  AUTH_JWT_SECRET: z.string().min(32).optional(),
+
   // Firebase (either file path or individual credentials)
   GOOGLE_APPLICATION_CREDENTIALS: z.string().optional(),
   FIREBASE_PROJECT_ID: z.string().optional(),
@@ -57,7 +61,10 @@ function validateEnv() {
   
   // Only validate Firebase in production or if explicitly required
   // In Railway, we want the server to start even if Firebase config is missing initially
-  if (env.NODE_ENV === 'production') {
+  if (env.AUTH_MODE === 'local' && !env.AUTH_JWT_SECRET) {
+    throw new Error('AUTH_JWT_SECRET is required in local authentication mode');
+  }
+  if (env.AUTH_MODE === 'firebase' && env.NODE_ENV === 'production') {
     const hasCredentialsFile = !!env.GOOGLE_APPLICATION_CREDENTIALS;
     const hasIndividualCredentials =
       env.FIREBASE_PROJECT_ID && env.FIREBASE_CLIENT_EMAIL && env.FIREBASE_PRIVATE_KEY;
