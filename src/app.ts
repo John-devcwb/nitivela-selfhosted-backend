@@ -168,7 +168,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   });
 
   // CORS
-  // Allow localhost (any port) and any domain containing "recta.app"
+  // Development origins and trusted production origins only.
   await app.register(cors, {
     origin: (origin, callback) => {
       // Allow requests with no origin (like mobile apps or curl requests)
@@ -180,8 +180,19 @@ export async function buildApp(): Promise<FastifyInstance> {
         return;
       }
       
-      // Allow localhost (any protocol, any port)
-      if (origin.includes('localhost') || origin.includes('127.0.0.1')) {
+      // Parse the origin rather than matching arbitrary substrings.
+      let parsed: URL;
+      try {
+        parsed = new URL(origin);
+        if (parsed.origin !== origin || !['http:', 'https:'].includes(parsed.protocol)) {
+          callback(null, false);
+          return;
+        }
+      } catch {
+        callback(null, false);
+        return;
+      }
+      if (!isProduction && ['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname)) {
         if (isProduction) {
           console.log(`[CORS] Allowing localhost origin: ${origin}`);
         }
@@ -189,8 +200,8 @@ export async function buildApp(): Promise<FastifyInstance> {
         return;
       }
       
-      // Allow any domain containing "recta.app"
-      if (origin.includes('recta.app')) {
+      // Preserve trusted official HTTPS domains, with a hostname boundary.
+      if (parsed.protocol === 'https:' && !parsed.port && (parsed.hostname === 'recta.app' || parsed.hostname.endsWith('.recta.app'))) {
         if (isProduction) {
           console.log(`[CORS] Allowing recta.app origin: ${origin}`);
         }
