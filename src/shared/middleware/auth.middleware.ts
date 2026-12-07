@@ -1,4 +1,7 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
+import { env } from '../config/env.js';
+import { prisma } from '../db/prisma.js';
+import { verifyLocalToken } from '../auth/token.js';
 import type { DecodedIdToken } from 'firebase-admin/auth';
 import { getFirebaseAuth } from '../config/firebase.js';
 import { UnauthorizedError, InvalidTokenError, EmailNotVerifiedError } from '../errors/index.js';
@@ -56,6 +59,25 @@ export function authMiddleware(options: { requireEmailVerified?: boolean } = {})
     const token = extractBearerToken(request);
     if (!token) {
       throw new UnauthorizedError('Bearer token required');
+    }
+
+    if (env.AUTH_MODE === 'local') {
+      let uid: string;
+      try {
+        uid = verifyLocalToken(token);
+      } catch {
+        throw new InvalidTokenError();
+      }
+      const user = await prisma.user.findUnique({
+        where: { firebaseUid: uid },
+        select: { firebaseUid: true, email: true, localPasswordHash: true },
+      });
+      if (!user?.localPasswordHash || !user.firebaseUid.startsWith('local:')) {
+        throw new InvalidTokenError();
+      }
+      // Local accounts are authenticated by password, not external email verification.
+      request.authUser = { uid: user.firebaseUid, email: user.email, emailVerified: false };
+      return;
     }
 
     // Verify token with Firebase
