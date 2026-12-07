@@ -7,7 +7,7 @@ import swaggerUi from '@fastify/swagger-ui';
 
 import { env, isProduction } from './shared/config/env.js';
 import { initializeFirebase } from './shared/config/firebase.js';
-import { connectDatabase, disconnectDatabase } from './shared/db/prisma.js';
+import { prisma, connectDatabase, disconnectDatabase } from './shared/db/prisma.js';
 import { runMigrations } from './shared/db/migrations.js';
 import { errorHandler } from './shared/errors/error-handler.js';
 
@@ -77,6 +77,16 @@ export async function buildApp(): Promise<FastifyInstance> {
     });
   });
   console.log('✅ Health check endpoint registered at /health');
+
+  // Readiness is distinct from process liveness.
+  app.get('/ready', async (_request, reply) => {
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      return reply.code(200).send({ status: 'ready', database: 'ok' });
+    } catch {
+      return reply.code(503).send({ status: 'not_ready', database: 'unavailable' });
+    }
+  });
 
   // ============================================================================
   // PLUGINS
