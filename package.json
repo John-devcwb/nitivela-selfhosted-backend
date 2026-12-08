@@ -19,7 +19,8 @@
     "db:resolve": "tsx src/shared/db/resolve-migration-cli.ts",
     "script:recompute-balances": "tsx src/scripts/recompute-account-balances-safe.ts",
     "lint": "eslint src --ext .ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:auth": "tsx --test tests/local-auth.test.ts"
   },
   "dependencies": {
     "@fastify/cors": "^9.0.1",
