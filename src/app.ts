@@ -211,7 +211,7 @@ export async function buildApp(): Promise<FastifyInstance> {
       }
       
       // Preserve trusted official HTTPS domains, with a hostname boundary.
-      if (parsed.protocol === 'https:' && !parsed.port && (parsed.hostname === 'recta.app' || parsed.hostname.endsWith('.recta.app'))) {
+      if (env.AUTH_MODE === 'firebase' && parsed.protocol === 'https:' && !parsed.port && (parsed.hostname === 'recta.app' || parsed.hostname.endsWith('.recta.app'))) {
         if (isProduction) {
           console.log(`[CORS] Allowing recta.app origin: ${origin}`);
         }
@@ -386,7 +386,7 @@ export async function startServer(): Promise<void> {
 
       try {
         console.log('🔧 Initializing Firebase...');
-        initializeFirebase();
+        if (env.AUTH_MODE === 'firebase') initializeFirebase();
         console.log('✅ Firebase initialized');
       } catch (error) {
         console.error('⚠️  Firebase initialization failed:', error);
