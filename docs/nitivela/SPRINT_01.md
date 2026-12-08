@@ -19,3 +19,6 @@
 - 12bfe95994bfb24b97a3958bdac807ccfc629f1d: testes de senha e JWT (hash, salt, limites, adulteração, expiração, audiência, emissão futura).
 - 6cd85e853db103016ef1e9702899aa4dadb29e7b: comando npm run test:auth.
 - 03492fb7a0a6e15bed863f188e7674d2f9cdd3e7: workflow backend Node 22, npm ci, build, test:auth, permissões somente leitura, timeout 10 min. Credenciais fictícias, sem banco real ou Firebase. Consulta de runs por commit/evento push retornou lista vazia; execução não comprovada. Verificar franquia gratuita e habilitação do Actions antes de novas execuções; nenhum gasto autorizado. Testes de integração e frontend pendentes.
+
+## Marco de validação CI-001
+Run 48133284651, job 147714922824, commit 03492fb7a0a6e15bed863f188e7674d2f9cdd3e7. GitHub confirmou job completed/success e passos npm ci, npm run build e npm run test:auth com success. Evidência: https://github.com/John-devcwb/recta-selfhosted-backend/actions/runs/48133284651 . Não comprova integração com PostgreSQL, isolamento, frontend ou homologação. Cobrança/franquia ainda não verificada.
