@@ -9,3 +9,8 @@
 - Causa imediata: corrupção textual da alteração anterior; causa raiz do mecanismo ainda não comprovada. Prevenção: evitar substituição textual com expansão de marcadores, verificar diff, sintaxe e build antes de aprovar.
 - app.ts ainda inicializa Firebase incondicionalmente, permite origens do projeto original em produção e usa trustProxy=true; revisar antes de exposição pública.
 - Próximos passos: CI reproduzível, testes de autenticação, integração frontend, revisão de isolamento e configuração. Nenhum deploy ou gasto autorizado/realizado nesta etapa.
+
+## Continuação — independência local
+- cee3a5dda4202a7fdda76484040167e93a58d216: inicialização Firebase e autorização implícita dos domínios legados condicionadas ao modo firebase.
+- a3f4caaac839fc5d94f2d06cecbf4673ebe8ddc0: logs Firebase emitidos somente no modo correspondente.
+- Ambos os arquivos foram relidos e comparados integralmente após escrita. Build e testes ainda não executados. CORS em desenvolvimento continua permissivo; trustProxy e demais dependências ainda requerem revisão. Sem deploy, gastos ou alteração em main.
