@@ -384,13 +384,13 @@ export async function startServer(): Promise<void> {
         }
       }
 
-      try {
-        console.log('🔧 Initializing Firebase...');
-        if (env.AUTH_MODE === 'firebase') initializeFirebase();
-        console.log('✅ Firebase initialized');
-      } catch (error) {
-        console.error('⚠️  Firebase initialization failed:', error);
-        // Don't exit - server can still respond to health checks
+      if (env.AUTH_MODE === 'firebase') {
+        try {
+          initializeFirebase();
+          console.log('Firebase initialized');
+        } catch (error) {
+          console.error('Firebase initialization failed:', error);
+        }
       }
 
       try {
