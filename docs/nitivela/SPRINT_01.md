@@ -22,3 +22,6 @@
 
 ## Marco de validação CI-001
 Run 48133284651, job 147714922824, commit 03492fb7a0a6e15bed863f188e7674d2f9cdd3e7. GitHub confirmou job completed/success e passos npm ci, npm run build e npm run test:auth com success. Evidência: https://github.com/John-devcwb/recta-selfhosted-backend/actions/runs/48133284651 . Não comprova integração com PostgreSQL, isolamento, frontend ou homologação. Cobrança/franquia ainda não verificada.
+
+## Controle financeiro e CI frontend
+2026-12-08: capturas fornecidas pelo titular confirmam GitHub Free, Actions faturável US$0, orçamento Actions US$0 no escopo da conta, bloqueio ao atingir limite marcado, alertas ativos e ausência de método de pagamento. Compute US$0,10/12,00 e armazenamento 0,5/0,5 GB (arredondado). Não cadastrar pagamento; preservar outros projetos. Frontend CI commit 35dcc6404e30d58ce29a12451b94d92c39e7f542: Node 22, npm ci, build, typecheck, sem cache/artefatos persistentes. Backend CI commit 5cb727f97b68d9e741535dc612f918f1e49515b6: remove cache e ignora pushes exclusivamente documentais, assim como frontend. Ambos os workflows relidos e comparados. Execuções novas ainda pendentes de confirmação.
