@@ -1,0 +1,24 @@
+name: Nitivela backend validation
+on:
+  push:
+    branches: [engineering/selfhost-baseline]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: postgresql://test:test@localhost:5432/test
+      AUTH_MODE: local
+      AUTH_JWT_SECRET: ci-only-test-secret-not-for-production-123456
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:auth
