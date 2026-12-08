@@ -14,3 +14,8 @@
 - cee3a5dda4202a7fdda76484040167e93a58d216: inicialização Firebase e autorização implícita dos domínios legados condicionadas ao modo firebase.
 - a3f4caaac839fc5d94f2d06cecbf4673ebe8ddc0: logs Firebase emitidos somente no modo correspondente.
 - Ambos os arquivos foram relidos e comparados integralmente após escrita. Build e testes ainda não executados. CORS em desenvolvimento continua permissivo; trustProxy e demais dependências ainda requerem revisão. Sem deploy, gastos ou alteração em main.
+
+## Testes unitários e CI
+- 12bfe95994bfb24b97a3958bdac807ccfc629f1d: testes de senha e JWT (hash, salt, limites, adulteração, expiração, audiência, emissão futura).
+- 6cd85e853db103016ef1e9702899aa4dadb29e7b: comando npm run test:auth.
+- 03492fb7a0a6e15bed863f188e7674d2f9cdd3e7: workflow backend Node 22, npm ci, build, test:auth, permissões somente leitura, timeout 10 min. Credenciais fictícias, sem banco real ou Firebase. Consulta de runs por commit/evento push retornou lista vazia; execução não comprovada. Verificar franquia gratuita e habilitação do Actions antes de novas execuções; nenhum gasto autorizado. Testes de integração e frontend pendentes.
