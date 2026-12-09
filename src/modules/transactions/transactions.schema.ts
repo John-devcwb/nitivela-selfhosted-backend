@@ -332,3 +332,14 @@ export type HeatmapQuery = z.infer<typeof heatmapQuerySchema>;
 
 
 
+
+/**
+ * CSV import request (REC-011): payload is the file content as text,
+ * bounded in size; parsing/row limits live in csv-import.ts.
+ */
+export const importCsvSchema = z.object({
+  householdId: z.string().uuid().optional(),
+  accountId: z.string().uuid(),
+  csv: z.string().min(1).max(1_000_000),
+});
+export type ImportCsvInput = z.infer<typeof importCsvSchema>;

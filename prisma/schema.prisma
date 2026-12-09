@@ -306,6 +306,7 @@ model Transaction {
   installmentNumber      Int?            @map("installment_number")
   totalInstallments      Int?            @map("total_installments")
   attachmentUrl          String?         @map("attachment_url")
+  importFingerprint      String?         @map("import_fingerprint") @db.VarChar(64) // REC-012 dedup key (imports only)
   // Split expense fields
   isSplit                Boolean         @default(false) @map("is_split") // Indica se a transação é dividida entre membros
   createdAt              DateTime        @default(now()) @map("created_at")
@@ -332,6 +333,7 @@ model Transaction {
   @@index([date])
   @@index([recurringTransactionId])
   @@index([installmentId])
+  @@unique([householdId, accountId, importFingerprint])
   @@map("transactions")
 }
 

@@ -22,7 +22,9 @@ import {
   createDeallocationSchema,
   monthlyRecapQuerySchema,
   heatmapQuerySchema,
+  importCsvSchema,
 } from './transactions.schema.js';
+import * as importService from './import.service.js';
 import { updateTransactionSplitSchema } from './transaction-splits.schema.js';
 import * as transactionsService from './transactions.service.js';
 import * as transactionSplitsService from './transaction-splits.service.js';
@@ -373,6 +375,48 @@ export async function transactionRoutes(app: FastifyInstance) {
       success: true,
       data: result,
     });
+  });
+
+  /**
+   * POST /transactions/import/preview (EDITOR+)
+   * Parse a CSV payload and report rows/duplicates/errors without writing.
+   */
+  app.post('/import/preview', {
+    schema: {
+      description: 'Preview CSV import (REC-011)',
+      tags: ['Transactions'],
+      security: [{ bearerAuth: [] }],
+      body: { type: 'object', properties: { accountId: { type: 'string' }, csv: { type: 'string' } } },
+      response: { 200: { type: 'object', properties: {
+        success: { type: 'boolean' }, data: { type: 'object', additionalProperties: true } } } },
+    },
+  }, async (request, reply) => {
+    const input = importCsvSchema.parse(request.body);
+    const householdId = input.householdId || await ensurePersonalHousehold(request);
+    await requireEditor(request, householdId);
+    const result = await importService.previewCsvImport({ ...input, householdId });
+    return reply.send({ success: true, data: result });
+  });
+
+  /**
+   * POST /transactions/import/confirm (EDITOR+)
+   * Confirm a previewed CSV import; idempotent via fingerprint (REC-012).
+   */
+  app.post('/import/confirm', {
+    schema: {
+      description: 'Confirm CSV import (REC-011/012)',
+      tags: ['Transactions'],
+      security: [{ bearerAuth: [] }],
+      body: { type: 'object', properties: { accountId: { type: 'string' }, csv: { type: 'string' } } },
+      response: { 201: { type: 'object', properties: {
+        success: { type: 'boolean' }, data: { type: 'object', additionalProperties: true } } } },
+    },
+  }, async (request, reply) => {
+    const input = importCsvSchema.parse(request.body);
+    const householdId = input.householdId || await ensurePersonalHousehold(request);
+    await requireEditor(request, householdId);
+    const result = await importService.confirmCsvImport({ ...input, householdId });
+    return reply.status(201).send({ success: true, data: result });
   });
 
   /**
