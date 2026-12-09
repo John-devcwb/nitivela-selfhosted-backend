@@ -1,13 +1,14 @@
-import admin from 'firebase-admin';
+import { applicationDefault, cert, initializeApp, type App } from 'firebase-admin/app';
+import { getAuth, type Auth } from 'firebase-admin/auth';
 import { env } from './env.js';
 
-let firebaseApp: admin.app.App | null = null;
+let firebaseApp: App | null = null;
 
 /**
  * Initialize Firebase Admin SDK
  * Supports both credential file and individual environment variables
  */
-export function initializeFirebase(): admin.app.App {
+export function initializeFirebase(): App {
   if (firebaseApp) {
     return firebaseApp;
   }
@@ -15,13 +16,13 @@ export function initializeFirebase(): admin.app.App {
   try {
     // Check if using credentials file
     if (env.GOOGLE_APPLICATION_CREDENTIALS) {
-      firebaseApp = admin.initializeApp({
-        credential: admin.credential.applicationDefault(),
+      firebaseApp = initializeApp({
+        credential: applicationDefault(),
       });
     } else {
       // Use individual credentials from environment
-      firebaseApp = admin.initializeApp({
-        credential: admin.credential.cert({
+      firebaseApp = initializeApp({
+        credential: cert({
           projectId: env.FIREBASE_PROJECT_ID!,
           clientEmail: env.FIREBASE_CLIENT_EMAIL!,
           // Private key comes with escaped newlines, need to unescape
@@ -42,11 +43,8 @@ export function initializeFirebase(): admin.app.App {
 /**
  * Get Firebase Auth instance
  */
-export function getFirebaseAuth(): admin.auth.Auth {
-  if (!firebaseApp) {
-    initializeFirebase();
-  }
-  return admin.auth();
+export function getFirebaseAuth(): Auth {
+  return getAuth(firebaseApp ?? initializeFirebase());
 }
 
 
