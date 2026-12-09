@@ -20,7 +20,7 @@ export type CategoryNameInput = z.infer<typeof categoryNameSchema>;
  * Create custom category
  */
 export const createCategorySchema = z.object({
-  householdId: z.string().uuid().optional(),
+  householdId: z.guid().optional(),
   name: z.string().min(1, 'Name is required').max(100, 'Name too long'),
   type: categoryTypeEnum,
   icon: z.string().max(50).optional().nullable(),
@@ -39,7 +39,7 @@ export const updateCategorySchema = z.object({
 export type UpdateCategoryInput = z.infer<typeof updateCategorySchema>;
 
 export const categoryIdParamSchema = z.object({
-  categoryId: z.string().uuid(),
+  categoryId: z.guid(),
 });
 export type CategoryIdParam = z.infer<typeof categoryIdParamSchema>;
 
@@ -47,7 +47,7 @@ export type CategoryIdParam = z.infer<typeof categoryIdParamSchema>;
  * List categories: householdId (optional, defaults to personal), type (optional)
  */
 export const listCategoriesQuerySchema = z.object({
-  householdId: z.string().uuid().optional(),
+  householdId: z.guid().optional(),
   type: categoryTypeEnum.optional(),
 });
 export type ListCategoriesQuery = z.infer<typeof listCategoriesQuerySchema>;

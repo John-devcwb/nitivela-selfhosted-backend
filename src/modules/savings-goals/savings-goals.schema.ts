@@ -5,8 +5,8 @@ import { localDateSchema } from '../../shared/utils/dateSchema.js';
  * Create savings goal request
  */
 export const createSavingsGoalSchema = z.object({
-  householdId: z.string().uuid().optional(), // Optional - will create personal household if not provided
-  accountId: z.string().uuid().optional(),
+  householdId: z.guid().optional(), // Optional - will create personal household if not provided
+  accountId: z.guid().optional(),
   name: z.string().min(1).max(100).trim(),
   targetAmount: z.coerce.number().positive('Target amount must be positive'),
   currentAmount: z.coerce.number().min(0).default(0),
@@ -19,7 +19,7 @@ export type CreateSavingsGoalInput = z.infer<typeof createSavingsGoalSchema>;
  * Update savings goal request
  */
 export const updateSavingsGoalSchema = z.object({
-  accountId: z.string().uuid().nullable().optional(),
+  accountId: z.guid().nullable().optional(),
   name: z.string().min(1).max(100).trim().optional(),
   targetAmount: z.coerce.number().positive('Target amount must be positive').optional(),
   currentAmount: z.coerce.number().min(0).optional(),
@@ -42,7 +42,7 @@ export type AddToSavingsGoalInput = z.infer<typeof addToSavingsGoalSchema>;
  * Savings goal ID param
  */
 export const savingsGoalIdParamSchema = z.object({
-  goalId: z.string().uuid(),
+  goalId: z.guid(),
 });
 
 export type SavingsGoalIdParam = z.infer<typeof savingsGoalIdParamSchema>;
@@ -51,7 +51,7 @@ export type SavingsGoalIdParam = z.infer<typeof savingsGoalIdParamSchema>;
  * List savings goals query
  */
 export const listSavingsGoalsQuerySchema = z.object({
-  householdId: z.string().uuid().optional(), // Optional - will use personal household if not provided
+  householdId: z.guid().optional(), // Optional - will use personal household if not provided
 });
 
 export type ListSavingsGoalsQuery = z.infer<typeof listSavingsGoalsQuerySchema>;

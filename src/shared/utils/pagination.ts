@@ -4,7 +4,7 @@ import { z } from 'zod';
  * Pagination query schema for cursor-based pagination
  */
 export const paginationSchema = z.object({
-  cursor: z.string().uuid().optional(),
+  cursor: z.guid().optional(),
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });
 

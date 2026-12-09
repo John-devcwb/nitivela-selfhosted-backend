@@ -53,7 +53,7 @@ export type UpdateMemberRoleInput = z.infer<typeof updateMemberRoleSchema>;
  * Household ID param
  */
 export const householdIdParamSchema = z.object({
-  householdId: z.string().uuid(),
+  householdId: z.guid(),
 });
 
 export type HouseholdIdParam = z.infer<typeof householdIdParamSchema>;
@@ -62,8 +62,8 @@ export type HouseholdIdParam = z.infer<typeof householdIdParamSchema>;
  * Member ID param
  */
 export const memberIdParamSchema = z.object({
-  householdId: z.string().uuid(),
-  memberId: z.string().uuid(),
+  householdId: z.guid(),
+  memberId: z.guid(),
 });
 
 export type MemberIdParam = z.infer<typeof memberIdParamSchema>;
@@ -81,7 +81,7 @@ export type UpdatePersonalAccountAccessInput = z.infer<typeof updatePersonalAcco
  * Update shared account IDs request
  */
 export const updateSharedAccountIdsSchema = z.object({
-  sharedAccountIds: z.array(z.string().uuid()).default([]),
+  sharedAccountIds: z.array(z.guid()).default([]),
 });
 
 export type UpdateSharedAccountIdsInput = z.infer<typeof updateSharedAccountIdsSchema>;

@@ -23,7 +23,7 @@ export const budgetCategoryNameSchema = z.union([
  * Create budget request
  */
 export const createBudgetSchema = z.object({
-  householdId: z.string().uuid().optional(), // Optional - will create personal household if not provided
+  householdId: z.guid().optional(), // Optional - will create personal household if not provided
   categoryName: budgetCategoryNameSchema,
   monthlyLimit: z.coerce.number().positive('Monthly limit must be positive'),
   month: localDateSchema,
@@ -47,7 +47,7 @@ export type UpdateBudgetInput = z.infer<typeof updateBudgetSchema>;
  * Budget ID param
  */
 export const budgetIdParamSchema = z.object({
-  budgetId: z.string().uuid(),
+  budgetId: z.guid(),
 });
 
 export type BudgetIdParam = z.infer<typeof budgetIdParamSchema>;
@@ -56,7 +56,7 @@ export type BudgetIdParam = z.infer<typeof budgetIdParamSchema>;
  * List budgets query
  */
 export const listBudgetsQuerySchema = z.object({
-  householdId: z.string().uuid().optional(), // Optional - will use personal household if not provided
+  householdId: z.guid().optional(), // Optional - will use personal household if not provided
 });
 
 export type ListBudgetsQuery = z.infer<typeof listBudgetsQuerySchema>;
@@ -65,7 +65,7 @@ export type ListBudgetsQuery = z.infer<typeof listBudgetsQuerySchema>;
  * Budget summary query
  */
 export const budgetSummaryQuerySchema = z.object({
-  householdId: z.string().uuid().optional(), // Optional - will use personal household if not provided
+  householdId: z.guid().optional(), // Optional - will use personal household if not provided
   month: z
     .string()
     .regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Month must be in YYYY-MM format')

@@ -10,7 +10,7 @@ export const accountTypeEnum = z.nativeEnum(AccountType);
  * Create account request
  */
 export const createAccountSchema = z.object({
-  householdId: z.string().uuid().optional(), // Optional - will create personal household if not provided
+  householdId: z.guid().optional(), // Optional - will create personal household if not provided
   name: z.string().min(1).max(100).trim(),
   type: accountTypeEnum,
   balance: z.coerce.number().default(0),
@@ -23,7 +23,7 @@ export const createAccountSchema = z.object({
   // Number of days before the invoice closes that defines the "best day to buy".
   // Default in service layer is 10 when not provided.
   bestDayOffset: z.number().int().min(1).max(30).optional(),
-  linkedAccountId: z.string().uuid().optional(),
+  linkedAccountId: z.guid().optional(),
 });
 
 export type CreateAccountInput = z.infer<typeof createAccountSchema>;
@@ -42,7 +42,7 @@ export const updateAccountSchema = z.object({
   dueDay: z.number().int().min(1).max(31).nullable().optional(),
   closingDay: z.number().int().min(1).max(31).nullable().optional(),
   bestDayOffset: z.number().int().min(1).max(30).nullable().optional(),
-  linkedAccountId: z.string().uuid().nullable().optional(),
+  linkedAccountId: z.guid().nullable().optional(),
 });
 
 export type UpdateAccountInput = z.infer<typeof updateAccountSchema>;
@@ -51,7 +51,7 @@ export type UpdateAccountInput = z.infer<typeof updateAccountSchema>;
  * Account ID param
  */
 export const accountIdParamSchema = z.object({
-  accountId: z.string().uuid(),
+  accountId: z.guid(),
 });
 
 export type AccountIdParam = z.infer<typeof accountIdParamSchema>;
@@ -60,7 +60,7 @@ export type AccountIdParam = z.infer<typeof accountIdParamSchema>;
  * List accounts query
  */
 export const listAccountsQuerySchema = z.object({
-  householdId: z.string().uuid().optional(), // Optional - will use personal household if not provided
+  householdId: z.guid().optional(), // Optional - will use personal household if not provided
   includeInactive: z.coerce.boolean().default(false),
 });
 
@@ -70,8 +70,8 @@ export type ListAccountsQuery = z.infer<typeof listAccountsQuerySchema>;
  * Transfer between accounts
  */
 export const transferSchema = z.object({
-  fromAccountId: z.string().uuid(),
-  toAccountId: z.string().uuid(),
+  fromAccountId: z.guid(),
+  toAccountId: z.guid(),
   amount: z.coerce.number().positive('Amount must be positive'),
   description: z.string().max(255).optional(),
 });

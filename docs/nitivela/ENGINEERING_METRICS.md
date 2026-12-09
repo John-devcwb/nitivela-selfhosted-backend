@@ -11,3 +11,6 @@ Ao fim de cada entrega atualizar SPRINT, PROJECT_JOURNEY, PRESENTATION_MASTER, i
 
 ## 2026-12-09 — Remediação de dependências e CI
 Dois commits técnicos na branch de engenharia nesta entrega: 05b3a8a212b541a523435e6f948d1299169bf488 corrige o encadeamento de etapas do CI frontend e dd60b746faafe6bcf50a141e4cbd92b3a4847ea4 testa o override isolado de Effect na simulação backend. Resultado observado via GitHub Actions: candidato backend 4 → 1 alertas altos, sem build do candidato. Evidências e limitações em SPRINT_01. Sem evidência visual aplicável à alteração. Cobrança atual não consultada.
+
+## 2026-12-09 — Migração e teste de inicialização backend
+Auditorias npm das duas bases e do candidato backend consultaram o registro npm. Backend 7 → 0 alertas altos, total 22 → 0. Frontend 12 altos em 18 alertas. A compilação inicial revelou 7 diagnósticos, corrigidos antes do build limpo. A prova adicionou cobertura de inicialização com quatro chamadas HTTP internas, sem rede ou dados pessoais. Resultado local 5/5 testes. Evidência visual não aplicável. Cobrança atual não consultada.

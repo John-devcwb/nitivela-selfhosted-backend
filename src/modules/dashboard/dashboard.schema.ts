@@ -4,7 +4,7 @@ import { z } from 'zod';
  * Dashboard overview query parameters
  */
 export const dashboardOverviewQuerySchema = z.object({
-  householdId: z.string().uuid(),
+  householdId: z.guid(),
   month: z.string().regex(/^\d{4}-\d{2}$/, 'Month must be in YYYY-MM format'),
 });
 

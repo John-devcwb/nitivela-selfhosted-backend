@@ -57,3 +57,10 @@ Backend CI 10, run 48331440195, SHA 40b80cbf6c2d1314624038e94395da25d108cb7b: np
 - Prioridade pendente: validar o override e a migração de Zod com os consumidores de schemas e Swagger, depois repetir build e testes. Sem homologação ou deploy.
 
 - Resultado posterior: no [run 48345301566](https://github.com/John-devcwb/nitivela-selfhosted-backend/actions/runs/48345301566), a resolução do candidato concluiu e a auditoria caiu de quatro alertas altos para um, Zod. O override de Effect continua em simulação. O gate, a compilação e a homologação do produto seguem pendentes.
+
+## 2026-12-09 — Remediação backend validada localmente
+
+- Na base 3380437, a auditoria local apontou 22 alertas no backend, sendo 7 altos, e 18 no frontend 05b3a8a, sendo 12 altos. O conjunto atualizado de Fastify 5, plugins, Firebase Admin, ESLint, Zod 4 e override de Effect zerou a auditoria do backend.
+- A compilação inicial encontrou incompatibilidades de tipos no Firebase Admin e na resposta 401 de feedback. A migração adotou as entradas modulares do SDK, declarou a resposta e preservou a aceitação de GUIDs dos schemas anteriores. O conversor Zod/Swagger sem consumidores foi removido. O mínimo documentado passou a Node 22.13 na série 22 ou Node 24+.
+- Validação local com Node 24.22.3: instalação limpa, build, auditoria sem alertas e 5/5 testes aprovados. A inicialização em memória validou saúde, modo local, rejeição de credenciais inválidas e documento OpenAPI. PostgreSQL real, Firebase legado e navegador seguem pendentes.
+- Frontend: pendências concentram-se em Firebase/Firestore/gRPC, ESLint/TypeScript ESLint/minimatch, React Router e Zod. Gate de liberação continua bloqueado.

@@ -8,9 +8,9 @@ import { categoryNameSchema } from '../categories/categories.schema.js';
  * Transaction split input (for expense sharing)
  */
 export const transactionSplitInputSchema = z.object({
-  userId: z.string().uuid(),
+  userId: z.guid(),
   amount: z.coerce.number().positive('Split amount must be positive'),
-  accountId: z.string().uuid().optional(), // Account to pay from (optional, will be auto-selected if not provided)
+  accountId: z.guid().optional(), // Account to pay from (optional, will be auto-selected if not provided)
 });
 
 export type TransactionSplitInput = z.infer<typeof transactionSplitInputSchema>;
@@ -21,11 +21,11 @@ export type TransactionSplitInput = z.infer<typeof transactionSplitInputSchema>;
 // Helper to preprocess UUID fields: convert empty string or null to undefined
 const uuidOrEmpty = z.preprocess(
   (val) => (val === '' || val === null || val === undefined ? undefined : val),
-  z.string().uuid().optional()
+  z.guid().optional()
 );
 
 export const createTransactionSchema = z.object({
-  householdId: z.string().uuid().optional(), // Optional - will create personal household if not provided
+  householdId: z.guid().optional(), // Optional - will create personal household if not provided
   type: z.nativeEnum(TransactionType).optional(), // Optional - will be inferred from category if not provided
   accountId: uuidOrEmpty, // Optional for TRANSFER/ALLOCATION, required for INCOME/EXPENSE
   categoryName: categoryNameSchema.optional(), // Optional for TRANSFER/ALLOCATION, required for INCOME/EXPENSE. Enum or "CUSTOM:uuid"
@@ -106,7 +106,7 @@ export type CreateTransactionInput = z.infer<typeof createTransactionSchema>;
  * Update transaction request
  */
 export const updateTransactionSchema = z.object({
-  accountId: z.string().uuid().optional(),
+  accountId: z.guid().optional(),
   categoryName: categoryNameSchema.optional(),
   type: z.nativeEnum(TransactionType).optional(), // Allow changing transaction type (INCOME/EXPENSE)
   amount: z.coerce.number().refine((val) => val !== 0, 'Amount cannot be zero').optional(),
@@ -114,7 +114,7 @@ export const updateTransactionSchema = z.object({
   date: z.coerce.date().optional(),
   notes: z.string().max(1000).nullable().optional(),
   paid: z.boolean().optional(),
-  recurringTransactionId: z.string().uuid().nullable().optional(),
+  recurringTransactionId: z.guid().nullable().optional(),
   installmentId: z.string().nullable().optional(),
   installmentNumber: z.number().int().positive().nullable().optional(),
   totalInstallments: z.number().int().positive().nullable().optional(),
@@ -127,7 +127,7 @@ export type UpdateTransactionInput = z.infer<typeof updateTransactionSchema>;
  * Transaction ID param
  */
 export const transactionIdParamSchema = z.object({
-  transactionId: z.string().uuid(),
+  transactionId: z.guid(),
 });
 
 export type TransactionIdParam = z.infer<typeof transactionIdParamSchema>;
@@ -138,8 +138,8 @@ export type TransactionIdParam = z.infer<typeof transactionIdParamSchema>;
 export const listTransactionsQuerySchema = paginationSchema
   .merge(monthFilterSchema)
   .extend({
-    householdId: z.string().uuid().optional(), // Optional - will use personal household if not provided
-    accountId: z.string().uuid().optional(),
+    householdId: z.guid().optional(), // Optional - will use personal household if not provided
+    accountId: z.guid().optional(),
     categoryName: categoryNameSchema.optional(),
     type: z.nativeEnum(TransactionType).optional(), // Now supports TRANSFER and ALLOCATION
     startDate: localDateSchema.optional(),
@@ -153,7 +153,7 @@ export type ListTransactionsQuery = z.infer<typeof listTransactionsQuerySchema>;
  * Transaction summary query
  */
 export const transactionSummaryQuerySchema = monthFilterSchema.extend({
-  householdId: z.string().uuid().optional(), // Optional - will use personal household if not provided
+  householdId: z.guid().optional(), // Optional - will use personal household if not provided
   startDate: z.coerce.date().optional(),
   endDate: z.coerce.date().optional(),
 });
@@ -164,17 +164,17 @@ export type TransactionSummaryQuery = z.infer<typeof transactionSummaryQuerySche
  * Batch create transactions
  */
 export const batchCreateTransactionsSchema = z.object({
-  householdId: z.string().uuid().optional(), // Optional - will create personal household if not provided
+  householdId: z.guid().optional(), // Optional - will create personal household if not provided
   transactions: z.array(
     z.object({
-      accountId: z.string().uuid(),
+      accountId: z.guid(),
       categoryName: categoryNameSchema,
       amount: z.coerce.number().refine((val) => val !== 0, 'Amount cannot be zero'),
       description: z.string().max(255).optional(),
       date: localDateSchema,
       notes: z.string().max(1000).optional(),
       paid: z.boolean().default(true),
-      recurringTransactionId: z.string().uuid().optional(),
+      recurringTransactionId: z.guid().optional(),
       installmentId: z.string().optional(),
       installmentNumber: z.number().int().positive().optional(),
       totalInstallments: z.number().int().positive().optional(),
@@ -188,8 +188,8 @@ export type BatchCreateTransactionsInput = z.infer<typeof batchCreateTransaction
  * Batch delete transactions
  */
 export const batchDeleteTransactionsSchema = z.object({
-  householdId: z.string().uuid(),
-  transactionIds: z.array(z.string().uuid()).min(1).max(100),
+  householdId: z.guid(),
+  transactionIds: z.array(z.guid()).min(1).max(100),
 });
 
 export type BatchDeleteTransactionsInput = z.infer<typeof batchDeleteTransactionsSchema>;
@@ -198,9 +198,9 @@ export type BatchDeleteTransactionsInput = z.infer<typeof batchDeleteTransaction
  * Pay credit card invoice request
  */
 export const payInvoiceSchema = z.object({
-  accountId: z.string().uuid().optional(), // Credit card account ID (from params)
-  householdId: z.string().uuid().optional(), // Optional - will use personal household if not provided
-  sourceAccountId: z.string().uuid(), // Conta bancária que vai pagar
+  accountId: z.guid().optional(), // Credit card account ID (from params)
+  householdId: z.guid().optional(), // Optional - will use personal household if not provided
+  sourceAccountId: z.guid(), // Conta bancária que vai pagar
   amount: z.coerce.number().positive().optional(), // Valor a pagar (opcional, se não fornecido usa o total da fatura)
   month: z.string().regex(/^\d{4}-\d{2}$/, 'Month must be in format YYYY-MM'), // "YYYY-MM"
   description: z.string().max(255).optional(),
@@ -212,7 +212,7 @@ export type PayInvoiceInput = z.infer<typeof payInvoiceSchema>;
  * Credit card account ID and month params
  */
 export const creditCardInvoiceParamsSchema = z.object({
-  accountId: z.string().uuid(),
+  accountId: z.guid(),
   month: z.string().regex(/^\d{4}-\d{2}$/, 'Month must be in format YYYY-MM'),
 });
 
@@ -222,8 +222,8 @@ export type CreditCardInvoiceParams = z.infer<typeof creditCardInvoiceParamsSche
  * Undo payment params
  */
 export const undoPaymentParamsSchema = z.object({
-  accountId: z.string().uuid(),
-  transactionId: z.string().uuid(),
+  accountId: z.guid(),
+  transactionId: z.guid(),
 });
 
 export type UndoPaymentParams = z.infer<typeof undoPaymentParamsSchema>;
@@ -232,9 +232,9 @@ export type UndoPaymentParams = z.infer<typeof undoPaymentParamsSchema>;
  * Create transfer request
  */
 export const createTransferSchema = z.object({
-  householdId: z.string().uuid().optional(), // Optional - will use personal household if not provided
-  fromAccountId: z.string().uuid(),
-  toAccountId: z.string().uuid(),
+  householdId: z.guid().optional(), // Optional - will use personal household if not provided
+  fromAccountId: z.guid(),
+  toAccountId: z.guid(),
   amount: z.coerce.number().positive('Amount must be positive'),
   description: z.string().max(255).optional(),
   date: localDateSchema,
@@ -247,9 +247,9 @@ export type CreateTransferInput = z.infer<typeof createTransferSchema>;
  * Create allocation request
  */
 export const createAllocationSchema = z.object({
-  householdId: z.string().uuid().optional(), // Optional - will use personal household if not provided
-  accountId: z.string().uuid(), // Source account (bank account)
-  creditCardId: z.string().uuid(), // Credit card to allocate to
+  householdId: z.guid().optional(), // Optional - will use personal household if not provided
+  accountId: z.guid(), // Source account (bank account)
+  creditCardId: z.guid(), // Credit card to allocate to
   amount: z.coerce.number().positive('Amount must be positive'),
   description: z.string().max(255).optional(),
   date: localDateSchema,
@@ -262,9 +262,9 @@ export type CreateAllocationInput = z.infer<typeof createAllocationSchema>;
  * Create deallocation request
  */
 export const createDeallocationSchema = z.object({
-  householdId: z.string().uuid().optional(), // Optional - will use personal household if not provided
-  accountId: z.string().uuid(), // Source account (bank account)
-  creditCardId: z.string().uuid(), // Credit card to deallocate from
+  householdId: z.guid().optional(), // Optional - will use personal household if not provided
+  accountId: z.guid(), // Source account (bank account)
+  creditCardId: z.guid(), // Credit card to deallocate from
   amount: z.coerce.number().positive('Amount must be positive'),
   description: z.string().max(255).optional(),
   date: localDateSchema,
@@ -277,7 +277,7 @@ export type CreateDeallocationInput = z.infer<typeof createDeallocationSchema>;
  * Monthly recap query
  */
 export const monthlyRecapQuerySchema = z.object({
-  householdId: z.string().uuid().optional(), // Optional - will use personal household if not provided
+  householdId: z.guid().optional(), // Optional - will use personal household if not provided
   month: z.string().regex(/^\d{4}-\d{2}$/, 'Month must be in format YYYY-MM').optional(), // Optional, defaults to current month
 });
 
@@ -287,7 +287,7 @@ export type MonthlyRecapQuery = z.infer<typeof monthlyRecapQuerySchema>;
  * Heatmap query - get daily spending for a month
  */
 export const heatmapQuerySchema = z.object({
-  householdId: z.string().uuid().optional(), // Optional - will use personal household if not provided
+  householdId: z.guid().optional(), // Optional - will use personal household if not provided
   month: z.string().regex(/^\d{4}-\d{2}$/, 'Month must be in format YYYY-MM').optional(), // Optional, defaults to current month
 });
 

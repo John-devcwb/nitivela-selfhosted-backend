@@ -4,7 +4,7 @@ import { z } from 'zod';
  * Create transaction split input
  */
 export const createTransactionSplitSchema = z.object({
-  userId: z.string().uuid(),
+  userId: z.guid(),
   amount: z.coerce.number().positive('Amount must be positive'),
 });
 

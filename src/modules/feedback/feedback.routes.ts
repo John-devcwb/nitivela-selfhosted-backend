@@ -25,6 +25,10 @@ export async function feedbackRoutes(app: FastifyInstance) {
         },
       },
       response: {
+        401: {
+          type: 'object',
+          additionalProperties: true,
+        },
         201: {
           type: 'object',
           properties: {

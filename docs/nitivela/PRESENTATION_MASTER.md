@@ -18,3 +18,6 @@ Data; problema; alternativas; decisão; tecnologia; implementação; commit/PR; 
 ## Fontes
 PROJECT_SPEC.md, SPRINT_01.md, HANDOVER.md, DECISION_LOG.md, MARKET_RESEARCH.md, BRAND_BOOK.md, LESSONS_LEARNED.md, PROJECT_JOURNEY.md. Links de CI e commits nos documentos correspondentes.
 Não inventar métricas de mercado, usuários, economia, segurança ou lançamento. Atualizar números com evidências do mesmo commit. Apresentação final será produzida após validação do produto.
+
+## Marco de engenharia — remediação do backend
+A atualização coordenada das dependências reduziu os alertas do backend de 22 para zero na auditoria local, com cinco testes aprovados. O processo corrigiu incompatibilidades de compilação e incluiu teste de inicialização. Estado do produto: frontend ainda bloqueado, integração com banco e homologação pendentes.

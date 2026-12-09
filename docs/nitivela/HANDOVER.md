@@ -67,3 +67,7 @@ John determinou preservar datas, imagens antes/depois, qualidade e quantidade de
 
 ## 2026-12-09 — Gate CI frontend aprovado
 Frontend SHA 71ff817600e4b4df0f8590b3b139085363d45e5f; run 48325698300 (nº 51), job 148380053314, completed/success. npm ci, build, 5/5 testes de saldo, 3/3 testes de divisão e tsc --noEmit aprovados no mesmo job. Diagnósticos 84 → 0. Evidência: https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48325698300 . Correção de regressão sintática e preservação de TRANSFER/ALLOCATION em Reports: 197feec; contratos de tradução: 70abf1a, 10d3f59, 991f906, e4cd1f0, 6daaa45, 8d837c5, 71ff817. Testes específicos de classificação de relatórios, integração DB, isolamento, UI e homologação permanecem pendentes. Orçamento autorizado zero; billing atual não consultado. Próxima atividade REC-004/005: autenticação local ponta a ponta. Sem merge ou deploy.
+
+## 2026-12-09 — Remediação backend validada localmente
+
+O backend passou em instalação limpa, build, auditoria sem alertas e 5/5 testes no Node 24.22.3. A atualização inclui Fastify 5, Zod 4 e Firebase Admin modular. A rota de modo local e o documento OpenAPI responderam no teste em memória. Aguardar confirmação do CI Node 22 e validar integração PostgreSQL, modo Firebase e isolamento. O frontend 05b3a8a ainda tem 12 alertas altos e 6 moderados. Priorizar a remediação frontend antes da homologação. Detalhes em SPRINT_01.

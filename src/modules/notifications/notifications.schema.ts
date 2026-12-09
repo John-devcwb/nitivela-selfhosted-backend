@@ -26,7 +26,7 @@ export const listNotificationsQuerySchema = z.object({
   status: z.enum(['UNREAD', 'READ', 'ARCHIVED']).optional(),
   type: z.nativeEnum(NotificationType).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(20),
-  cursor: z.string().uuid().optional(),
+  cursor: z.guid().optional(),
 });
 
 export type ListNotificationsQuery = z.infer<typeof listNotificationsQuerySchema>;
@@ -44,5 +44,5 @@ export type UpdateNotificationStatusInput = z.infer<typeof updateNotificationSta
  * Notification ID parameter
  */
 export const notificationIdParamSchema = z.object({
-  notificationId: z.string().uuid(),
+  notificationId: z.guid(),
 });

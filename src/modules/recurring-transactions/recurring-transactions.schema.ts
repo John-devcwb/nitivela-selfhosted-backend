@@ -12,8 +12,8 @@ export const recurrenceFrequencyEnum = z.nativeEnum(RecurrenceFrequency);
  * Create recurring transaction request
  */
 export const createRecurringTransactionSchema = z.object({
-  householdId: z.string().uuid().optional(), // Optional - will create personal household if not provided
-  accountId: z.string().uuid(),
+  householdId: z.guid().optional(), // Optional - will create personal household if not provided
+  accountId: z.guid(),
   categoryName: categoryNameSchema,
   amount: z.coerce.number().refine((val) => val !== 0, 'Amount cannot be zero'),
   description: z.string().max(255).optional(),
@@ -32,7 +32,7 @@ export type CreateRecurringTransactionInput = z.infer<
  * Update recurring transaction request
  */
 export const updateRecurringTransactionSchema = z.object({
-  accountId: z.string().uuid().optional(),
+  accountId: z.guid().optional(),
   categoryName: categoryNameSchema.optional(),
   amount: z.coerce.number().refine((val) => val !== 0, 'Amount cannot be zero').optional(),
   description: z.string().max(255).optional(),
@@ -51,7 +51,7 @@ export type UpdateRecurringTransactionInput = z.infer<
  * Recurring transaction ID param
  */
 export const recurringTransactionIdParamSchema = z.object({
-  recurringId: z.string().uuid(),
+  recurringId: z.guid(),
 });
 
 export type RecurringTransactionIdParam = z.infer<
@@ -62,7 +62,7 @@ export type RecurringTransactionIdParam = z.infer<
  * List recurring transactions query
  */
 export const listRecurringTransactionsQuerySchema = z.object({
-  householdId: z.string().uuid().optional(), // Optional - will use personal household if not provided
+  householdId: z.guid().optional(), // Optional - will use personal household if not provided
   isActive: z.coerce.boolean().optional(),
 });
 

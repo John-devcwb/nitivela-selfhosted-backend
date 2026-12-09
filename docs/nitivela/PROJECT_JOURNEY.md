@@ -12,3 +12,6 @@ Frontend build aprovado, 84 diagnósticos TS na linha de base registrada. FIN-00
 Interrupções de execução conversacional motivaram novo chat. Relato de 17/17 tratados por inspeção não comprova compilador. Handover backend fb0465e e referência frontend 947d268 formalizaram retomada. Documentos complementares preservam narrativa e aprendizado.
 ## Próximo capítulo
 Reconciliar HEAD e CI, alcançar pipeline verde, integrar autenticação local, validar integridade/isolamento, homologar uso pessoal. Não afirmar lançamento ou conclusão. Datas intermediárias e diálogo integral não recuperados; usar histórico Git para cronologia precisa.
+
+## 09/12/2026 — Atualização de segurança backend
+A atualização conjunta do Fastify, Zod e demais dependências passou na auditoria local sem alertas. O teste de inicialização confirmou o modo local e o contrato OpenAPI. O frontend permanece bloqueado pelos alertas altos. Ver SPRINT_01 para escopo e evidências.
