@@ -60,3 +60,6 @@ Leia HANDOVER.md, PROJECT_SPEC.md e SPRINT_01.md na branch engineering/selfhost-
 
 ## 10. Memória institucional complementar
 Criados e conferidos em 2026-12-09: [DECISION_LOG.md](DECISION_LOG.md), [MARKET_RESEARCH.md](MARKET_RESEARCH.md), [BRAND_BOOK.md](BRAND_BOOK.md), [LESSONS_LEARNED.md](LESSONS_LEARNED.md), [PROJECT_JOURNEY.md](PROJECT_JOURNEY.md), [PRESENTATION_MASTER.md](PRESENTATION_MASTER.md). Consultar conforme atividade e atualizar após marcos. São sínteses retrospectivas, não transcrição integral da conversa. PROJECT_SPEC permanece autoridade normativa; pesquisas incompletas e conceitos visuais não definitivos estão explicitados. Não substituir evidências por narrativa.
+
+## 11. Retrospectiva contínua obrigatória
+John determinou preservar datas, imagens antes/depois, qualidade e quantidade de commits, pesquisas, chamadas de APIs e ferramentas. Ler [VISUAL_ARCHIVE.md](VISUAL_ARCHIVE.md) e [ENGINEERING_METRICS.md](ENGINEERING_METRICS.md); atualizar a cada entrega, não apenas no final. Recuperar evidências originais quando acessíveis, revisar privacidade antes de arquivar, distinguir metadados de binários efetivamente gravados. Registrar lacunas sem inventar. Manter apresentação master e jornada sincronizadas.
