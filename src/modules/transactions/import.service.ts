@@ -3,7 +3,9 @@ import { prisma } from '../../shared/db/prisma.js';
 import { BadRequestError, NotFoundError } from '../../shared/errors/index.js';
 import { AccountType, CategoryName, TransactionType } from '../../shared/enums/index.js';
 import { updateBalanceForNormalTransaction, recalculateCreditCardLimit } from '../../shared/services/balance.service.js';
-import { parseImportCsv, importFingerprint, type ImportRow } from './csv-import.js';
+import { parseImportCsv, importFingerprint } from './csv-import.js';
+import { suggestCategory } from '../categories/categorization.js';
+import { loadCategorizationHistory } from '../categories/categories.service.js';
 
 /**
  * CSV import with preview -> confirm (REC-011) and fingerprint
@@ -39,11 +41,16 @@ async function annotate(input: ImportInput) {
     : [];
   const existingSet = new Set(existing.map((t) => t.importFingerprint));
   const seenInFile = new Set<string>();
+  // REC-014: supervised suggestion per row, learned from this household's
+  // history and shown in the preview; confirm applies what preview showed.
+  const history = await loadCategorizationHistory(input.householdId);
   const annotated = rows.map((row, i) => {
     const fingerprint = fingerprints[i];
     const duplicate = existingSet.has(fingerprint) || seenInFile.has(fingerprint);
     seenInFile.add(fingerprint);
-    return { ...row, fingerprint, duplicate };
+    const suggestedCategoryName =
+      suggestCategory(history, row.description, row.type)?.categoryName ?? null;
+    return { ...row, fingerprint, duplicate, suggestedCategoryName };
   });
   return { account, rows: annotated, errors };
 }
@@ -58,6 +65,7 @@ export async function previewCsvImport(input: ImportInput) {
       new: rows.filter((r) => !r.duplicate).length,
       duplicates: rows.filter((r) => r.duplicate).length,
       invalid: errors.length,
+      suggested: rows.filter((r) => r.suggestedCategoryName).length,
     },
   };
 }
@@ -79,13 +87,13 @@ export async function confirmCsvImport(input: ImportInput) {
 
   await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     await tx.transaction.createMany({
-      data: fresh.map((row: ImportRow & { fingerprint: string }) => ({
+      data: fresh.map((row) => ({
         householdId: input.householdId,
         type: row.type,
         accountId: input.accountId,
-        categoryName: row.type === TransactionType.INCOME
+        categoryName: row.suggestedCategoryName ?? (row.type === TransactionType.INCOME
           ? CategoryName.OTHER_INCOME
-          : CategoryName.OTHER_EXPENSES,
+          : CategoryName.OTHER_EXPENSES),
         amount: new Prisma.Decimal(row.amount),
         description: row.description,
         date: new Date(`${row.date}T00:00:00.000Z`),

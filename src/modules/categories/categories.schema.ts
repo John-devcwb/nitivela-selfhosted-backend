@@ -60,3 +60,14 @@ export const categoryStatsQuerySchema = z.object({
   householdId: z.string().uuid().optional(),
 });
 export type CategoryStatsQuery = z.infer<typeof categoryStatsQuerySchema>;
+
+/**
+ * Adaptive categorization suggestion (REC-014): description + type,
+ * householdId optional (defaults to personal).
+ */
+export const suggestCategorySchema = z.object({
+  householdId: z.string().uuid().optional(),
+  description: z.string().min(1).max(255),
+  type: categoryTypeEnum,
+});
+export type SuggestCategoryInput = z.infer<typeof suggestCategorySchema>;

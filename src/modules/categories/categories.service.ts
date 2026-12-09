@@ -166,3 +166,26 @@ export async function getCategoryStats(target: CategoryStatsTarget) {
     lastUsed: aggregate._max.date,
   });
 }
+
+/**
+ * REC-014: recent categorized history of ONE household (the learning set).
+ * Bounded and household-scoped; never reads another household's data.
+ */
+export async function loadCategorizationHistory(householdId: string) {
+  const rows = await prisma.transaction.findMany({
+    where: {
+      householdId,
+      type: { in: ['INCOME', 'EXPENSE'] },
+      categoryName: { not: null },
+      description: { not: null },
+    },
+    orderBy: { date: 'desc' },
+    take: 1000,
+    select: { description: true, categoryName: true, type: true },
+  });
+  return rows.map((r) => ({
+    description: r.description,
+    categoryName: r.categoryName,
+    type: r.type as 'INCOME' | 'EXPENSE',
+  }));
+}

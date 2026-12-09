@@ -22,9 +22,11 @@ import {
   categoryIdParamSchema,
   listCategoriesQuerySchema,
   categoryStatsQuerySchema,
+  suggestCategorySchema,
 } from './categories.schema.js';
 import * as categoriesService from './categories.service.js';
 import { resolveCategoryStatsTarget } from './stats.js';
+import { suggestCategory } from './categorization.js';
 
 export async function categoryRoutes(app: FastifyInstance) {
   app.addHook('preHandler', authMiddleware());
@@ -220,6 +222,37 @@ export async function categoryRoutes(app: FastifyInstance) {
     });
     const stats = await categoriesService.getCategoryStats(target);
     return reply.send({ success: true, data: stats });
+  });
+
+
+  /**
+   * POST /categories/suggest
+   * REC-014 adaptive categorization: deterministic suggestion learned from
+   * this household's own categorized history (D07, no paid AI). Supervised:
+   * returns a suggestion or null, never applies anything.
+   */
+  app.post('/suggest', {
+    schema: {
+      description: 'Suggest a category from household history (REC-014)',
+      tags: ['Categories'],
+      security: [{ bearerAuth: [] }],
+      body: {
+        type: 'object',
+        required: ['description', 'type'],
+        properties: {
+          householdId: { type: 'string', format: 'uuid' },
+          description: { type: 'string', maxLength: 255 },
+          type: { type: 'string', enum: ['INCOME', 'EXPENSE'] },
+        },
+      },
+      response: { 200: { type: 'object', properties: { success: { type: 'boolean' }, data: { type: 'object', nullable: true } } } },
+    },
+  }, async (request, reply) => {
+    const body = suggestCategorySchema.parse(request.body);
+    const householdId = body.householdId || (await ensurePersonalHousehold(request));
+    await requireHouseholdMember(request, householdId);
+    const history = await categoriesService.loadCategorizationHistory(householdId);
+    return reply.send({ success: true, data: suggestCategory(history, body.description, body.type) });
   });
 
   /**
