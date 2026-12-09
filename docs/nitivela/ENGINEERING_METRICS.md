@@ -14,3 +14,6 @@ Dois commits técnicos na branch de engenharia nesta entrega: 05b3a8a212b541a523
 
 ## 2026-12-09 — Migração e teste de inicialização backend
 Auditorias npm das duas bases e do candidato backend consultaram o registro npm. Backend 7 → 0 alertas altos, total 22 → 0. Frontend 12 altos em 18 alertas. A compilação inicial revelou 7 diagnósticos, corrigidos antes do build limpo. A prova adicionou cobertura de inicialização com quatro chamadas HTTP internas, sem rede ou dados pessoais. Resultado local 5/5 testes. Evidência visual não aplicável. Cobrança atual não consultada.
+
+## 2026-12-09 — Evidência remota e simulação frontend
+Um commit técnico agrupado de backend (d7c8181ef31a34cdcfabf1de9ca4d20ccd1b20ef), com 23 arquivos, 1.349 adições e 1.950 remoções, incluindo lockfile, teste e documentação. CI 48351263028, job 148472172813, aprovado. A auditoria adicional do candidato frontend mediu 18 → 0 alertas, com 27 diagnósticos de tipos em validação local. A tentativa de push HTTPS direto foi rejeitada por ausência de credencial de escrita no shell. A publicação pela API do GitHub foi verificada pela igualdade da árvore e leitura da branch remota.

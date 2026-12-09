@@ -15,3 +15,5 @@ Reconciliar HEAD e CI, alcançar pipeline verde, integrar autenticação local, 
 
 ## 09/12/2026 — Atualização de segurança backend
 A atualização conjunta do Fastify, Zod e demais dependências passou na auditoria local sem alertas. O teste de inicialização confirmou o modo local e o contrato OpenAPI. O frontend permanece bloqueado pelos alertas altos. Ver SPRINT_01 para escopo e evidências.
+
+O CI Node 22 confirmou a remediação do backend no run 48351263028. A simulação do frontend zerou os alertas, com 27 diagnósticos de compilação pendentes antes de aceitar o conjunto de dependências.

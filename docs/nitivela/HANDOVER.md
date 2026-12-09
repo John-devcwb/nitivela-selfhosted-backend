@@ -71,3 +71,7 @@ Frontend SHA 71ff817600e4b4df0f8590b3b139085363d45e5f; run 48325698300 (nº 51),
 ## 2026-12-09 — Remediação backend validada localmente
 
 O backend passou em instalação limpa, build, auditoria sem alertas e 5/5 testes no Node 24.22.3. A atualização inclui Fastify 5, Zod 4 e Firebase Admin modular. A rota de modo local e o documento OpenAPI responderam no teste em memória. Aguardar confirmação do CI Node 22 e validar integração PostgreSQL, modo Firebase e isolamento. O frontend 05b3a8a ainda tem 12 alertas altos e 6 moderados. Priorizar a remediação frontend antes da homologação. Detalhes em SPRINT_01.
+
+## 2026-12-09 — CI backend verde, próxima etapa no frontend
+
+O backend d7c8181ef31a34cdcfabf1de9ca4d20ccd1b20ef passou em auditoria, instalação, build e testes no [CI Node 22](https://github.com/John-devcwb/nitivela-selfhosted-backend/actions/runs/48351263028), job 148472172813. A simulação local no frontend zerou os alertas, mas teve 27 diagnósticos de compilação. O manifesto e lockfile do frontend remoto ainda estão na base anterior. Retomar pela migração dos contratos dos formulários descrita em SPRINT_01. Homologação e integração real com PostgreSQL seguem pendentes.

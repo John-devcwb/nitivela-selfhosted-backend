@@ -21,3 +21,5 @@ Não inventar métricas de mercado, usuários, economia, segurança ou lançamen
 
 ## Marco de engenharia — remediação do backend
 A atualização coordenada das dependências reduziu os alertas do backend de 22 para zero na auditoria local, com cinco testes aprovados. O processo corrigiu incompatibilidades de compilação e incluiu teste de inicialização. Estado do produto: frontend ainda bloqueado, integração com banco e homologação pendentes.
+
+O commit de remediação backend passou também no CI Node 22, run 48351263028. A simulação do frontend zerou os alertas na auditoria local, com integração bloqueada pela compatibilidade de tipos dos formulários.
