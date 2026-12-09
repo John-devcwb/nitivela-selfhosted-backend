@@ -5,8 +5,8 @@ Versão 1.0 | 2026-12-09 | Estado: desenvolvimento, não liberado.
 Leia este documento, [PROJECT_SPEC.md](PROJECT_SPEC.md) e [SPRINT_01.md](SPRINT_01.md) integralmente. A especificação é a autoridade para decisões aprovadas; a sprint é o histórico de evidências; este handover orienta a continuidade. Em conflito, preserve decisões aprovadas e verifique o estado real dos repositórios. Não reinicie o /grill-me nem refaça trabalho existente. Consulte HEAD, diffs, workflows e logs atuais antes de alterar código. Relatos de outros chats são pistas, não evidências de execução.
 
 ## 2. Repositórios e governança
-- Backend: https://github.com/John-devcwb/recta-selfhosted-backend
-- Frontend: https://github.com/John-devcwb/recta-selfhosted-frontend
+- Backend: https://github.com/John-devcwb/nitivela-selfhosted-backend
+- Frontend: https://github.com/John-devcwb/nitivela-selfhosted-frontend
 - Branch de ambos: engineering/selfhost-baseline. Main protegida por regra operacional: não editar ou mesclar sem autorização.
 - John é titular e homologador; agente assume engenharia, arquitetura, pesquisa, implementação, revisão, testes e documentação dentro das ferramentas disponíveis. Não exigir autorização repetitiva para trabalho reversível na branch. Solicitar intervenção somente para bloqueio real, decisão estratégica, despesa, ação irreversível ou homologação.
 - Orçamento autorizado R$0. Não cadastrar pagamento, contratar serviços ou exceder franquia. Controle GitHub Actions confirmado por capturas anteriores: orçamento US$0, stop usage ativo, sem método de pagamento; armazenamento próximo do limite. Conferir condições atuais antes de novas execuções se houver sinal de limite. Sem cache/artefatos persistentes; pushes apenas docs não disparam CI.
@@ -24,7 +24,7 @@ Households internos podem permanecer como estrutura técnica; funcionalidades de
 
 ## 5. Evidências e ponto de retomada
 Backend CI 48134362863: npm ci, build e test:auth aprovados; não prova integração DB. Frontend último resultado comprovado nesta conversa: run 48316998415, commit 5df5f29, npm ci e build aprovados, 5 testes de saldo + 3 de divisão aprovados, 20.020 combinações de divisão verificadas, typecheck reprovado com 17 diagnósticos (84 iniciais, redução 79,8%).
-https://github.com/John-devcwb/recta-selfhosted-frontend/actions/runs/48316998415
+https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48316998415
 Commits posteriores conferidos por leitura após escrita, mas sem CI confirmado nesta conversa:
 - f55a783, 2bd5d5c, 87dbf3c, 559dbbb, 8565f11: contratos Translations em AccountSelector, AccountSidebar, TransactionList, TransactionFilters, BudgetList; metadados nullable em AccountSelector.
 - 1882cd9: valida preferências de widgets recebidas, fallback por campo inválido, sem cast inseguro; testes específicos pendentes.
@@ -66,4 +66,4 @@ John determinou preservar datas, imagens antes/depois, qualidade e quantidade de
 
 
 ## 2026-12-09 — Gate CI frontend aprovado
-Frontend SHA 71ff817600e4b4df0f8590b3b139085363d45e5f; run 48325698300 (nº 51), job 148380053314, completed/success. npm ci, build, 5/5 testes de saldo, 3/3 testes de divisão e tsc --noEmit aprovados no mesmo job. Diagnósticos 84 → 0. Evidência: https://github.com/John-devcwb/recta-selfhosted-frontend/actions/runs/48325698300 . Correção de regressão sintática e preservação de TRANSFER/ALLOCATION em Reports: 197feec; contratos de tradução: 70abf1a, 10d3f59, 991f906, e4cd1f0, 6daaa45, 8d837c5, 71ff817. Testes específicos de classificação de relatórios, integração DB, isolamento, UI e homologação permanecem pendentes. Orçamento autorizado zero; billing atual não consultado. Próxima atividade REC-004/005: autenticação local ponta a ponta. Sem merge ou deploy.
+Frontend SHA 71ff817600e4b4df0f8590b3b139085363d45e5f; run 48325698300 (nº 51), job 148380053314, completed/success. npm ci, build, 5/5 testes de saldo, 3/3 testes de divisão e tsc --noEmit aprovados no mesmo job. Diagnósticos 84 → 0. Evidência: https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48325698300 . Correção de regressão sintática e preservação de TRANSFER/ALLOCATION em Reports: 197feec; contratos de tradução: 70abf1a, 10d3f59, 991f906, e4cd1f0, 6daaa45, 8d837c5, 71ff817. Testes específicos de classificação de relatórios, integração DB, isolamento, UI e homologação permanecem pendentes. Orçamento autorizado zero; billing atual não consultado. Próxima atividade REC-004/005: autenticação local ponta a ponta. Sem merge ou deploy.
