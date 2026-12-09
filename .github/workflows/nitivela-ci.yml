@@ -10,6 +10,20 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U test -d test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
       DATABASE_URL: postgresql://test:test@localhost:5432/test
       AUTH_MODE: local
@@ -21,4 +35,8 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npm run build
+      - name: Apply migrations from scratch (REC-006)
+        run: npm run db:deploy
+      - name: Verify migration status
+        run: npx prisma migrate status
       - run: npm run test:auth
