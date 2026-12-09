@@ -1,0 +1,14 @@
+# Nitivela — Jornada do projeto
+2026-12-09 | Cronologia retrospectiva parcial.
+## Origem
+John buscou independência do Lovable após experiência relatada de consumo de créditos e duplicidades. Escolheu evolução de base existente, sem reconstrução integral.
+## Estratégia e identidade
+17 decisões /grill-me consolidaram produto individual, gratuito inicialmente, importação supervisionada, inteligência financeira e lançamento progressivo. Recta descartado por ser nome original; Clarevo por conflito; Nitivela aprovado após triagem e consulta INPI relatada. Identidade institucional registrada.
+## 08/12/2026 — Fundação
+Especificação backend 8e4c368 e referência frontend 5b472a2. Autenticação local parcial, correção de corrupção textual, CI Node22, testes de senha/JWT. Backend run 48133284651 aprovado no escopo build/unitário. Controles de orçamento GitHub relatados por capturas: US$0, stop usage, sem pagamento.
+## 08–09/12/2026 — Estabilização
+Frontend build aprovado, 84 diagnósticos TS na linha de base registrada. FIN-001 Red run 48141751899 e Green 48144288367; saldo negativo preservado. Divisão em centavos com 20.020 combinações. Run 48316998415: 8/8 testes, build aprovado, 17 diagnósticos restantes, redução 79,8%. Correções posteriores de traduções, preferências e identidade conferidas no Git, sem CI confirmado nesta conversa.
+## 09/12/2026 — Continuidade
+Interrupções de execução conversacional motivaram novo chat. Relato de 17/17 tratados por inspeção não comprova compilador. Handover backend fb0465e e referência frontend 947d268 formalizaram retomada. Documentos complementares preservam narrativa e aprendizado.
+## Próximo capítulo
+Reconciliar HEAD e CI, alcançar pipeline verde, integrar autenticação local, validar integridade/isolamento, homologar uso pessoal. Não afirmar lançamento ou conclusão. Datas intermediárias e diálogo integral não recuperados; usar histórico Git para cronologia precisa.
