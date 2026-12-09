@@ -1,0 +1,20 @@
+# Nitivela — Apresentação master (material acumulativo)
+2026-12-09 | Roteiro, não apresentação final.
+| Seção | Mensagem | Evidência / pendência |
+|---|---|---|
+| 1 Identidade | Nitivela — Clareza para evoluir | BRAND_BOOK; visual definitivo pendente |
+| 2 Problema | Dependência, custos e duplicidade relatados | Jornada; não generalizar experiência |
+| 3 Mercado | Reutilizar versus construir | MARKET_RESEARCH; comparação atual pendente |
+| 4 Estratégia | 17 decisões /grill-me | DECISION_LOG e PROJECT_SPEC |
+| 5 Arquitetura | React/Vite, Fastify, PostgreSQL/Prisma, PWA | Repos; integração pendente |
+| 6 Jornada | Evolução incremental e evidências | PROJECT_JOURNEY, SPRINT_01 |
+| 7 Colaboração IA | Engenharia, titular homologador, handover | HANDOVER, commits |
+| 8 Demonstração | Fluxos reais de finanças pessoais | Capturar após homologação, dados fictícios |
+| 9 Qualidade | Red–Green, precisão e CI estrito | Runs 48141751899, 48144288367, 48316998415 |
+| 10 Resultados | 84→17 diagnósticos; 8 testes e 20.020 combinações | Último marco comprovado nesta conversa, não estado atual garantido |
+| 11 Futuro | Autenticação, importação, inteligência, lançamento progressivo | Roadmap REC-001–031 |
+## Registro obrigatório por entrega
+Data; problema; alternativas; decisão; tecnologia; implementação; commit/PR; run/job; resultado; custo autorizado e gasto comprovado separadamente; limitações; aprendizado; imagem sem dados pessoais.
+## Fontes
+PROJECT_SPEC.md, SPRINT_01.md, HANDOVER.md, DECISION_LOG.md, MARKET_RESEARCH.md, BRAND_BOOK.md, LESSONS_LEARNED.md, PROJECT_JOURNEY.md. Links de CI e commits nos documentos correspondentes.
+Não inventar métricas de mercado, usuários, economia, segurança ou lançamento. Atualizar números com evidências do mesmo commit. Apresentação final será produzida após validação do produto.
