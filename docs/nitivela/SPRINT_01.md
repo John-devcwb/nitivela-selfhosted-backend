@@ -31,3 +31,15 @@ Backend CI 48134362863 aprovado (npm ci, build, test:auth), sem cache. Frontend 
 
 ### FIN-001 — Saldo negativo ocultado: Red–Green comprovado
 Red: frontend run 48141751899, 3/5 aprovados; falharam saldo negativo legado e saldo total negativo. Causa: clamp Math.max(0, totalBalance - allocatedBalance). Correção mínima 3c1924e6b7d548f6493e9e98c85c3a53d6f83a81 remove clamp. Green: run 48144288367, job 147753937117, npm ci e build aprovados, 5/5 testes financeiros aprovados, zero falhas financeiras. Typecheck permanece reprovado com 83 diagnósticos. Escopo da evidência limitado aos cinco testes unitários; integração, reconciliação de totais e homologação pendentes. Main preservada.
+
+
+## 2026-12-09 — Frontend stabilization and financial regression evidence
+
+- TypeScript diagnostics: 83 → 79 → 77 → 64 → 60 → 23 → 17 (latest run 48316998415). Baseline 84; reduction 67 diagnostics (79.8%). Build passes; strict typecheck still blocks release.
+- Account ID guards and central balance consumer: 9b1227a, f4f1baa, bc84968. Redundant credit enum checks: 5e0f401.
+- Dashboard required props and preview regression correction: 8df729d, 19a3348, 07743ff, 4466c46.
+- Translation shadowing and category metadata: 13b35cc, 0f090fc, 0bdaabb, e9c624f, 038f5c7, 52ca073. Nullable transaction filtering: 00e3c0a, cc57cd4.
+- Pagination cache isolation and ID deduplication: ab7ee9f; strict response envelope validation: a442ecc. Dedicated tests and backend integration still pending.
+- Split editing: f5f7941 (commit on blur); integer cents: f7ba9ab; shared utility and integration: 165fbde, 819c9c0; tests and CI: c9f7e68, 5df5f29.
+- Evidence: https://github.com/John-devcwb/recta-selfhosted-frontend/actions/runs/48316998415 — npm ci, build, five balance tests and three split tests passed; split property loop covers 20,020 combinations. Typecheck failed with 17 diagnostics.
+- Limitations: unit tests do not establish UI, database, authorization, or end-to-end correctness. Split feature is inherited; individual-only launch scope remains unchanged. Invalid dates silently omitted and inferred transaction types require further audit. No main merge or deployment. No paid expenditure authorized.
