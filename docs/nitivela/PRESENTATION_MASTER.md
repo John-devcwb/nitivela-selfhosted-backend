@@ -35,3 +35,8 @@ GitHub Actions [48384282489](https://github.com/John-devcwb/nitivela-selfhosted-
 
 ## Marco de engenharia — autenticação local no navegador
 Cadastro, login, carregamento de conta persistida, recarga, logout e isolamento de conta passaram com dois usuários sintéticos no mesmo navegador. O frontend manteve o CI verde. A prova usou PostgreSQL descartável e API na mesma origem.
+
+## Marco de engenharia — configuração inicial
+Usuário sintético concluiu as oito etapas no Chromium, criou a primeira conta e recuperou idioma, tema, moeda, nome e status de conclusão após fazer login novamente.
+
+[CI frontend 48388761635](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48388761635), job 148606396676, aprovou auditoria, instalação, build, 11 testes e TypeScript.

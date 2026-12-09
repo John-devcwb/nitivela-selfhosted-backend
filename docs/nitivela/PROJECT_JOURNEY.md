@@ -29,3 +29,8 @@ GitHub Actions [48384282489](https://github.com/John-devcwb/nitivela-selfhosted-
 
 ## 09/12/2026 — Sessão local no navegador
 A prova no Chromium revelou guardas financeiros que dependiam do Firebase. A correção habilitou o modo local e o teste confirmou conta persistida, logout e isolamento entre duas sessões consecutivas.
+
+## 09/12/2026 — Onboarding local
+O primeiro acesso com identidade local passou a abrir a configuração inicial. Uma prova no Chromium concluiu as oito etapas e restaurou as escolhas após novo login.
+
+[CI frontend 48388761635](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48388761635), job 148606396676, aprovou auditoria, instalação, build, 11 testes e TypeScript.

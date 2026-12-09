@@ -90,3 +90,12 @@ GitHub Actions [48384282489](https://github.com/John-devcwb/nitivela-selfhosted-
 - Prova local com Chromium, frontend compilado, API e PostgreSQL descartável, sem Firebase ou dados reais. A API foi encaminhada pela mesma origem em /api para respeitar a política de conteúdo vigente. O Chromium do ambiente estava incompleto, então o executor usou um binário temporário separado das dependências do projeto.
 - O navegador confirmou redirecionamento sem sessão, cadastro, senha inválida, login, exibição de conta persistida, ausência do token no localStorage/sessionStorage, perda da sessão ao recarregar, logout e bloqueio da rota protegida. No mesmo navegador, o segundo usuário não recebeu nem viu a conta do primeiro. A confirmação de expiração do token permanece na suíte backend.
 - [CI frontend](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48387558879), job 148602072975, aprovou auditoria, npm ci, build, 11 testes e TypeScript. O teste do navegador foi local. Revogação antecipada no servidor e cobertura de isolamento dos demais recursos seguem pendentes.
+
+## 2026-12-09 — Onboarding e preferências locais
+
+- Frontend de6d4d0d1c7bddd348e029d6484e983060ed0558. Identidades locais passam a abrir, percorrer, concluir e poder reiniciar o onboarding. Tema, idioma e moeda reconhecem a identidade local ao buscar e salvar preferências.
+- A moeda escolhida passou a ser enviada no campo baseCurrency, reconhecido pela API. Ao reabrir o fluxo, uma moeda explicitamente salva tem precedência sobre a sugestão do país. A resposta de preferências atualiza o contexto de moeda após a gravação.
+- Prova no Chromium com PostgreSQL descartável. Um usuário sintético avançou pelas oito etapas, escolheu inglês, tema escuro e USD, informou nome de exibição e criou a primeira conta dentro do onboarding. Após logout e novo login, GET /users/me confirmou locale en-US, tema dark, moeda USD, nome e conclusão. A página reaplicou o tema e a moeda e não reabriu o onboarding. O serviço local foi encerrado. Reinício do onboarding não exercitado no navegador.
+- Etapa seguinte permanece sendo cobertura de isolamento dos demais recursos e homologação controlada. A prova de navegador não integra o workflow.
+
+[CI frontend 48388761635](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48388761635), job 148606396676, aprovou auditoria, instalação, build, 11 testes e TypeScript.

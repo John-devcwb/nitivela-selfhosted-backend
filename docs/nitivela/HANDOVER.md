@@ -88,3 +88,8 @@ GitHub Actions [48384282489](https://github.com/John-devcwb/nitivela-selfhosted-
 
 ## 2026-12-09 — Sessão local e logout verificados
 Frontend 2ef1e105d799b0909ff662950e39e441b837dbca, [CI aprovado](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48387558879). Cadastro, login, recarga, logout, retorno à tela de login e isolamento de conta entre duas sessões no mesmo navegador foram verificados com PostgreSQL descartável. O frontend recuperou o acesso às consultas e ações financeiras do modo local. A prova usou API na mesma origem em /api. Retomar integração do onboarding e das preferências do modo local, ampliar isolamento de demais recursos e validar fluxo de dados antes da homologação.
+
+## 2026-12-09 — Onboarding local verificado no Chromium
+Frontend de6d4d0d1c7bddd348e029d6484e983060ed0558. O fluxo de oito etapas foi concluído com PostgreSQL descartável, incluindo criação da primeira conta. Idioma, tema, moeda, nome e conclusão persistiram após novo login. Próxima entrega: ampliar isolamento com duas identidades para transações, orçamentos e demais recursos prioritários e preparar a homologação. Reinício do onboarding ainda sem teste específico no navegador.
+
+[CI frontend 48388761635](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48388761635), job 148606396676, aprovou auditoria, instalação, build, 11 testes e TypeScript.

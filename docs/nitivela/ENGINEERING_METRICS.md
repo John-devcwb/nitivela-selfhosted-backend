@@ -29,3 +29,8 @@ GitHub Actions [48384282489](https://github.com/John-devcwb/nitivela-selfhosted-
 
 ## 2026-12-09 — Navegador e identidade local
 Um commit frontend (2ef1e105d799b0909ff662950e39e441b837dbca), 11 arquivos, 49 adições e 73 remoções. O CI 48387558879 aprovou 11 testes e os gates de build, TypeScript e dependências. A prova local usou duas identidades sintéticas no mesmo navegador. Entraves observados: Chromium de sistema incompleto, socket Unix proibido, e CSP bloqueando a API em outra origem. Prova com Chromium temporário, PostgreSQL em loopback e proxy de mesma origem.
+
+## 2026-12-09 — Primeira configuração local
+Um commit frontend (de6d4d0d1c7bddd348e029d6484e983060ed0558), 5 arquivos, 48 adições e 45 remoções. Prova local com Chromium e PostgreSQL descartável, oito etapas, criação de conta e cinco campos de perfil conferidos após logout/login. Sem alteração de dependências.
+
+[CI frontend 48388761635](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48388761635), job 148606396676, aprovou auditoria, instalação, build, 11 testes e TypeScript.
