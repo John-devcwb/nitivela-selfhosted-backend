@@ -3,13 +3,14 @@ import { paginationSchema, monthFilterSchema } from '../../shared/utils/paginati
 import { CategoryName, TransactionType } from '../../shared/enums/index.js';
 import { localDateSchema } from '../../shared/utils/dateSchema.js';
 import { categoryNameSchema } from '../categories/categories.schema.js';
+import { moneyAmountSchema } from '../../shared/utils/money.js';
 
 /**
  * Transaction split input (for expense sharing)
  */
 export const transactionSplitInputSchema = z.object({
   userId: z.string().uuid(),
-  amount: z.coerce.number().positive('Split amount must be positive'),
+  amount: moneyAmountSchema,
   accountId: z.string().uuid().optional(), // Account to pay from (optional, will be auto-selected if not provided)
 });
 
@@ -29,7 +30,7 @@ export const createTransactionSchema = z.object({
   type: z.nativeEnum(TransactionType).optional(), // Optional - will be inferred from category if not provided
   accountId: uuidOrEmpty, // Optional for TRANSFER/ALLOCATION, required for INCOME/EXPENSE
   categoryName: categoryNameSchema.optional(), // Optional for TRANSFER/ALLOCATION, required for INCOME/EXPENSE. Enum or "CUSTOM:uuid"
-  amount: z.coerce.number().refine((val) => val !== 0, 'Amount cannot be zero'),
+  amount: moneyAmountSchema,
   description: z.string().max(255).optional(),
   date: localDateSchema,
   notes: z.string().max(1000).optional(),
@@ -109,7 +110,7 @@ export const updateTransactionSchema = z.object({
   accountId: z.string().uuid().optional(),
   categoryName: categoryNameSchema.optional(),
   type: z.nativeEnum(TransactionType).optional(), // Allow changing transaction type (INCOME/EXPENSE)
-  amount: z.coerce.number().refine((val) => val !== 0, 'Amount cannot be zero').optional(),
+  amount: moneyAmountSchema.optional(),
   description: z.string().max(255).optional(),
   date: z.coerce.date().optional(),
   notes: z.string().max(1000).nullable().optional(),
@@ -169,7 +170,7 @@ export const batchCreateTransactionsSchema = z.object({
     z.object({
       accountId: z.string().uuid(),
       categoryName: categoryNameSchema,
-      amount: z.coerce.number().refine((val) => val !== 0, 'Amount cannot be zero'),
+      amount: moneyAmountSchema,
       description: z.string().max(255).optional(),
       date: localDateSchema,
       notes: z.string().max(1000).optional(),
@@ -201,7 +202,7 @@ export const payInvoiceSchema = z.object({
   accountId: z.string().uuid().optional(), // Credit card account ID (from params)
   householdId: z.string().uuid().optional(), // Optional - will use personal household if not provided
   sourceAccountId: z.string().uuid(), // Conta bancária que vai pagar
-  amount: z.coerce.number().positive().optional(), // Valor a pagar (opcional, se não fornecido usa o total da fatura)
+  amount: moneyAmountSchema.optional(), // Valor a pagar (opcional, se não fornecido usa o total da fatura)
   month: z.string().regex(/^\d{4}-\d{2}$/, 'Month must be in format YYYY-MM'), // "YYYY-MM"
   description: z.string().max(255).optional(),
 });
@@ -235,7 +236,7 @@ export const createTransferSchema = z.object({
   householdId: z.string().uuid().optional(), // Optional - will use personal household if not provided
   fromAccountId: z.string().uuid(),
   toAccountId: z.string().uuid(),
-  amount: z.coerce.number().positive('Amount must be positive'),
+  amount: moneyAmountSchema,
   description: z.string().max(255).optional(),
   date: localDateSchema,
   notes: z.string().max(1000).optional(),
@@ -250,7 +251,7 @@ export const createAllocationSchema = z.object({
   householdId: z.string().uuid().optional(), // Optional - will use personal household if not provided
   accountId: z.string().uuid(), // Source account (bank account)
   creditCardId: z.string().uuid(), // Credit card to allocate to
-  amount: z.coerce.number().positive('Amount must be positive'),
+  amount: moneyAmountSchema,
   description: z.string().max(255).optional(),
   date: localDateSchema,
   notes: z.string().max(1000).optional(),
@@ -265,7 +266,7 @@ export const createDeallocationSchema = z.object({
   householdId: z.string().uuid().optional(), // Optional - will use personal household if not provided
   accountId: z.string().uuid(), // Source account (bank account)
   creditCardId: z.string().uuid(), // Credit card to deallocate from
-  amount: z.coerce.number().positive('Amount must be positive'),
+  amount: moneyAmountSchema,
   description: z.string().max(255).optional(),
   date: localDateSchema,
   notes: z.string().max(1000).optional(),

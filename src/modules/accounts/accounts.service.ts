@@ -679,7 +679,7 @@ export async function transferBetweenAccounts(
 
   // Execute transfer in a transaction using BalanceService
   const result = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
-    // Apply transfer using BalanceService (updates availableBalance only, not totalBalance)
+    // Apply transfer using BalanceService (total follows available per account)
     await applyTransfer(tx, fromAccountId, toAccountId, amount);
 
     // Get updated accounts

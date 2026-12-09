@@ -59,123 +59,78 @@ export async function validateBalanceInvariants(accountId: string): Promise<bool
 }
 
 /**
- * Update account balances atomically
- * Validates invariants before and after update
+ * Update account balances atomically.
+ * Uses atomic increments (row lock on UPDATE) instead of read-modify-write
+ * absolute values, so concurrent updates cannot lose each other (REC-008).
+ * Invariants are checked after the increment inside the same transaction;
+ * throwing rolls the whole transaction back.
  */
 export async function updateAccountBalances(
   tx: Prisma.TransactionClient,
   updates: BalanceUpdate[]
 ): Promise<void> {
-  // Validate all accounts exist and get current balances
-  const accountIds = updates.map(u => u.accountId);
-  const accounts = await tx.account.findMany({
-    where: { id: { in: accountIds } },
-    select: {
-      id: true,
-      totalBalance: true,
-      availableBalance: true,
-      allocatedBalance: true,
-    },
-  });
-
-  const accountMap = new Map(accounts.map(a => [a.id, a]));
-
-  // Validate all accounts exist
   for (const update of updates) {
-    if (!accountMap.has(update.accountId)) {
-      throw new BadRequestError(`Account ${update.accountId} not found`);
-    }
-  }
+    const availableChange = update.availableBalanceChange || 0;
+    const allocatedChange = update.allocatedBalanceChange || 0;
+    // total = available + allocated must hold after every update. When the
+    // caller does not state a total change (allocations), derive it.
+    const totalChange = update.totalBalanceChange !== undefined
+      ? update.totalBalanceChange
+      : availableChange + allocatedChange;
+    // Legacy `balance` mirrors total for normal/transfer movements and does
+    // not move on allocations (available <-> allocated only).
+    const balanceChange = update.totalBalanceChange !== undefined ? totalChange : 0;
 
-  // Calculate new balances and validate invariants
-  for (const update of updates) {
-    const account = accountMap.get(update.accountId)!;
-    
-    const currentAvailable = account.availableBalance.toNumber();
-    const currentAllocated = account.allocatedBalance.toNumber();
-    const currentTotal = account.totalBalance.toNumber();
-
-    // Calculate new values
-    const newAvailable = currentAvailable + (update.availableBalanceChange || 0);
-    const newAllocated = currentAllocated + (update.allocatedBalanceChange || 0);
-    
-    // Calculate final totalBalance:
-    // - If totalBalanceChange is explicitly set (transfers = 0, normal transactions != 0), use it
-    // - Otherwise, ALWAYS recalculate from newAvailable + newAllocated (for allocations/deallocations)
-    //   This ensures totalBalance = availableBalance + allocatedBalance and fixes any inconsistencies
-    const newTotal = update.totalBalanceChange !== undefined
-      ? currentTotal + update.totalBalanceChange
-      : newAvailable + newAllocated; // Always recalculate for allocations/deallocations
-
-    // Validate invariants before update
-    if (newAvailable < 0) {
-      throw new BadRequestError(`Insufficient available balance in account ${update.accountId}`);
-    }
-
-    if (newAllocated < 0) {
-      throw new BadRequestError(`Allocated balance cannot be negative for account ${update.accountId}`);
-    }
-
-    // For balance (legacy field): 
-    // - For transfers (totalBalanceChange = 0), use availableBalanceChange (dinheiro disponível muda)
-    // - For normal transactions (totalBalanceChange != 0), use totalBalanceChange (patrimônio muda)
-    // - For allocations/deallocations (totalBalanceChange not set), balance doesn't change
-    const balanceChange = update.totalBalanceChange !== undefined 
-      ? (update.totalBalanceChange === 0 ? (update.availableBalanceChange || 0) : update.totalBalanceChange)
-      : 0; // Allocations don't change balance (just moves from available to allocated)
-    
-    // Use absolute values to ensure totalBalance = availableBalance + allocatedBalance
-    // This is critical to maintain consistency, especially after allocations
-    await tx.account.update({
+    const account = await tx.account.update({
       where: { id: update.accountId },
       data: {
-        balance: { increment: balanceChange }, // Legacy field
-        totalBalance: new Prisma.Decimal(newTotal), // Use calculated total to ensure consistency
-        availableBalance: new Prisma.Decimal(newAvailable),
-        allocatedBalance: new Prisma.Decimal(newAllocated),
+        balance: { increment: balanceChange },
+        totalBalance: { increment: totalChange },
+        availableBalance: { increment: availableChange },
+        allocatedBalance: { increment: allocatedChange },
       },
+      select: { availableBalance: true, allocatedBalance: true, totalBalance: true, type: true },
+    }).catch(() => {
+      throw new BadRequestError(`Account ${update.accountId} not found`);
     });
+
+    // Credit-card available mirrors debt and may go negative; bank/cash may not.
+    if (account.type !== AccountType.CREDIT && account.availableBalance.toNumber() < 0) {
+      throw new BadRequestError(`Insufficient available balance in account ${update.accountId}`);
+    }
+    if (account.allocatedBalance.toNumber() < 0) {
+      throw new BadRequestError(`Allocated balance cannot be negative for account ${update.accountId}`);
+    }
+    const drift = account.totalBalance.toNumber()
+      - account.availableBalance.toNumber()
+      - account.allocatedBalance.toNumber();
+    if (Math.abs(drift) > 0.01) {
+      throw new BadRequestError(`Balance inconsistency detected for account ${update.accountId}`);
+    }
   }
 }
 
 /**
- * Update account balance for a normal transaction (INCOME/EXPENSE)
- * Ensures totalBalance = availableBalance + allocatedBalance
+ * Update account balance for a normal transaction (INCOME/EXPENSE).
+ * Atomic increment; total/available/legacy move together so
+ * totalBalance = availableBalance + allocatedBalance is preserved.
+ * No non-negative check: overdraft and credit-card debt are representable.
  */
 export async function updateBalanceForNormalTransaction(
   tx: Prisma.TransactionClient,
   accountId: string,
   balanceChange: number
 ): Promise<void> {
-  // Get current balances
-  const account = await tx.account.findUnique({
-    where: { id: accountId },
-    select: {
-      availableBalance: true,
-      allocatedBalance: true,
-    },
-  });
-  
-  if (!account) {
-    throw new BadRequestError(`Account ${accountId} not found`);
-  }
-  
-  // Calculate new values ensuring consistency
-  const currentAvailable = account.availableBalance.toNumber();
-  const currentAllocated = account.allocatedBalance.toNumber();
-  const newAvailable = currentAvailable + balanceChange;
-  const newAllocated = currentAllocated; // Doesn't change for normal transactions
-  const newTotal = newAvailable + newAllocated; // Always ensure total = available + allocated
-  
-  // Update all balance fields ensuring consistency
   await tx.account.update({
     where: { id: accountId },
     data: {
-      balance: { increment: balanceChange }, // Legacy field
-      totalBalance: new Prisma.Decimal(newTotal), // Recalculate to ensure consistency
-      availableBalance: new Prisma.Decimal(newAvailable),
-      // allocatedBalance remains unchanged
+      balance: { increment: balanceChange },
+      totalBalance: { increment: balanceChange },
+      availableBalance: { increment: balanceChange },
     },
+    select: { id: true },
+  }).catch(() => {
+    throw new BadRequestError(`Account ${accountId} not found`);
   });
 }
 
@@ -221,18 +176,19 @@ export async function applyTransfer(
     }
   }
 
-  // Apply transfer: debit from source, credit to destination
-  // Only available_balance changes (not total_balance)
-  // totalBalanceChange must be 0 for transfers (doesn't affect patrimony)
+  // Apply transfer: debit from source, credit to destination. Each account's
+  // total follows its available (invariant total = available + allocated);
+  // the sum across accounts (patrimony) is preserved, so a transfer is
+  // never income or expense (REC-008 acceptance: R$500 transfer).
   await updateAccountBalances(tx, [
     {
       accountId: fromAccountId,
-      totalBalanceChange: 0, // Explicitly set to 0 - transfers don't change total balance
+      totalBalanceChange: -amount,
       availableBalanceChange: -amount,
     },
     {
       accountId: toAccountId,
-      totalBalanceChange: 0, // Explicitly set to 0 - transfers don't change total balance
+      totalBalanceChange: amount,
       availableBalanceChange: amount,
     },
   ]);

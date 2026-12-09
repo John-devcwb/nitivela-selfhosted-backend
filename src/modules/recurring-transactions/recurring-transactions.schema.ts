@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { RecurrenceFrequency } from '../../shared/enums/index.js';
 import { localDateSchema } from '../../shared/utils/dateSchema.js';
 import { categoryNameSchema } from '../categories/categories.schema.js';
+import { moneyAmountSchema } from '../../shared/utils/money.js';
 
 /**
  * Recurrence frequency enum
@@ -15,7 +16,7 @@ export const createRecurringTransactionSchema = z.object({
   householdId: z.string().uuid().optional(), // Optional - will create personal household if not provided
   accountId: z.string().uuid(),
   categoryName: categoryNameSchema,
-  amount: z.coerce.number().refine((val) => val !== 0, 'Amount cannot be zero'),
+  amount: moneyAmountSchema,
   description: z.string().max(255).optional(),
   frequency: recurrenceFrequencyEnum,
   startDate: localDateSchema,
@@ -34,7 +35,7 @@ export type CreateRecurringTransactionInput = z.infer<
 export const updateRecurringTransactionSchema = z.object({
   accountId: z.string().uuid().optional(),
   categoryName: categoryNameSchema.optional(),
-  amount: z.coerce.number().refine((val) => val !== 0, 'Amount cannot be zero').optional(),
+  amount: moneyAmountSchema.optional(),
   description: z.string().max(255).optional(),
   frequency: recurrenceFrequencyEnum.optional(),
   startDate: localDateSchema.optional(),

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { AccountType } from '../../shared/enums/index.js';
+import { moneyAmountSchema, signedMoneySchema } from '../../shared/utils/money.js';
 
 /**
  * Account types enum
@@ -13,11 +14,11 @@ export const createAccountSchema = z.object({
   householdId: z.string().uuid().optional(), // Optional - will create personal household if not provided
   name: z.string().min(1).max(100).trim(),
   type: accountTypeEnum,
-  balance: z.coerce.number().default(0),
-  currency: z.string().length(3).default('BRL'),
+  balance: signedMoneySchema.default(0),
+  currency: z.string().regex(/^[A-Z]{3}$/, 'Currency must be an ISO 4217 code').default('BRL'),
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
   icon: z.string().max(50).optional(),
-  creditLimit: z.coerce.number().positive().optional(),
+  creditLimit: moneyAmountSchema.optional(),
   dueDay: z.number().int().min(1).max(31).optional(),
   closingDay: z.number().int().min(1).max(31).optional(),
   // Number of days before the invoice closes that defines the "best day to buy".
@@ -34,11 +35,11 @@ export type CreateAccountInput = z.infer<typeof createAccountSchema>;
 export const updateAccountSchema = z.object({
   name: z.string().min(1).max(100).trim().optional(),
   type: accountTypeEnum.optional(),
-  balance: z.coerce.number().optional(), // Permitir atualização direta do balance (usado para pagamento de fatura de cartão)
+  balance: signedMoneySchema.optional(), // Permitir atualização direta do balance (usado para pagamento de fatura de cartão)
   isActive: z.boolean().optional(),
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).nullable().optional(),
   icon: z.string().max(50).nullable().optional(),
-  creditLimit: z.coerce.number().positive().nullable().optional(),
+  creditLimit: moneyAmountSchema.nullable().optional(),
   dueDay: z.number().int().min(1).max(31).nullable().optional(),
   closingDay: z.number().int().min(1).max(31).nullable().optional(),
   bestDayOffset: z.number().int().min(1).max(30).nullable().optional(),
@@ -72,7 +73,7 @@ export type ListAccountsQuery = z.infer<typeof listAccountsQuerySchema>;
 export const transferSchema = z.object({
   fromAccountId: z.string().uuid(),
   toAccountId: z.string().uuid(),
-  amount: z.coerce.number().positive('Amount must be positive'),
+  amount: moneyAmountSchema,
   description: z.string().max(255).optional(),
 });
 
@@ -82,7 +83,7 @@ export type TransferInput = z.infer<typeof transferSchema>;
  * Adjust balance manually
  */
 export const adjustBalanceSchema = z.object({
-  newBalance: z.coerce.number(),
+  newBalance: signedMoneySchema,
   reason: z.string().max(255).optional(),
 });
 
