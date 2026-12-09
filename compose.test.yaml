@@ -1,0 +1,51 @@
+# Nitivela — ambiente de TESTE/homologação local (REC-023), dados fictícios.
+# Pré-requisito: os dois repos clonados lado a lado:
+#   nitivela-selfhosted-backend/   (este arquivo fica aqui)
+#   nitivela-selfhosted-frontend/
+# Subir:  docker compose -f compose.test.yaml up --build
+# Seed:   docker compose -f compose.test.yaml exec backend node scripts/seed-test.mjs
+# Parar:  docker compose -f compose.test.yaml down        (mantém o banco)
+# Reset:  docker compose -f compose.test.yaml down -v     (apaga o banco de teste)
+# Tudo bindado em 127.0.0.1: nada exposto na rede. Credenciais abaixo são
+# fictícias e descartáveis, válidas só neste ambiente local.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: nitivela_teste
+      POSTGRES_USER: nitivela_teste
+      POSTGRES_PASSWORD: nitivela-teste-local
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - nitivela_teste_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U nitivela_teste -d nitivela_teste']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://nitivela_teste:nitivela-teste-local@postgres:5432/nitivela_teste
+      AUTH_MODE: local
+      AUTH_JWT_SECRET: segredo-ficticio-de-teste-local-com-mais-de-32-caracteres
+      PORT: '3000'
+      NODE_ENV: development
+      ALLOWED_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: ../nitivela-selfhosted-frontend
+    ports:
+      - '127.0.0.1:5173:5173'
+    depends_on:
+      - backend
+
+volumes:
+  nitivela_teste_pgdata:
