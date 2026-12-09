@@ -3,6 +3,7 @@ import { prisma } from '../../shared/db/prisma.js';
 import { NotFoundError, BadRequestError } from '../../shared/errors/index.js';
 import { CategoryName, AccountType } from '../../shared/enums/index.js';
 import { applyTransfer } from '../../shared/services/balance.service.js';
+import { classifyBalanceAdjustment, canChangeAccountType } from './adjustment.js';
 import type {
   CreateAccountInput,
   UpdateAccountInput,
@@ -468,6 +469,30 @@ export async function updateAccount(accountId: string, householdId: string, inpu
     throw new NotFoundError('Account');
   }
 
+  // Type change reinterprets sign semantics; only on a pristine account.
+  if (input.type !== undefined && input.type !== currentAccount.type) {
+    const transactionCount = await prisma.transaction.count({
+      where: { OR: [{ accountId }, { fromAccountId: accountId }, { toAccountId: accountId }] },
+    });
+    if (!canChangeAccountType({
+      transactionCount,
+      totalBalance: currentAccount.totalBalance.toNumber(),
+      allocatedBalance: currentAccount.allocatedBalance.toNumber(),
+    })) {
+      throw new BadRequestError('Account type cannot change after transactions or balance exist');
+    }
+  }
+
+  // Credit-card-only fields must not land on bank/cash accounts.
+  const effectiveType = input.type ?? currentAccount.type;
+  if (effectiveType !== 'CREDIT' &&
+      (input.creditLimit != null || input.dueDay != null || input.closingDay != null || input.linkedAccountId != null)) {
+    throw new BadRequestError('Credit card fields are only allowed on credit card accounts');
+  }
+  if (input.linkedAccountId && input.linkedAccountId === accountId) {
+    throw new BadRequestError('Account cannot be linked to itself');
+  }
+
   // Se for cartão de crédito e linkedAccountId for atualizado, buscar cor da conta vinculada
   let accountColor = input.color;
   if (currentAccount.type === 'CREDIT' && input.linkedAccountId !== undefined && !input.color) {
@@ -506,7 +531,13 @@ export async function updateAccount(accountId: string, householdId: string, inpu
   const updateData: any = {
     ...(input.name !== undefined && { name: input.name }),
     ...(input.type !== undefined && { type: input.type }),
-    ...(input.balance !== undefined && { balance: new Prisma.Decimal(input.balance) }), // Permitir atualização direta (usado para pagamento de fatura)
+    ...(input.balance !== undefined && {
+      balance: new Prisma.Decimal(input.balance),
+      totalBalance: new Prisma.Decimal(input.balance),
+      availableBalance: {
+        increment: new Prisma.Decimal(input.balance).minus(currentAccount.totalBalance).toNumber(),
+      },
+    }),
     ...(input.isActive !== undefined && { isActive: input.isActive }),
     ...(accountColor !== undefined && { color: accountColor }),
     ...(input.icon !== undefined && { icon: input.icon }),
@@ -759,10 +790,7 @@ export async function adjustBalance(
     return { account, adjustment: null };
   }
 
-  // Determinar categoria baseado no tipo de ajuste (receita ou despesa)
-  const categoryName = difference.isPositive() 
-    ? CategoryName.OTHER_INCOME 
-    : CategoryName.OTHER_EXPENSES;
+  const adjustment = classifyBalanceAdjustment(account.type, difference.toNumber());
 
   const differenceAmount = difference.toNumber();
 
@@ -783,8 +811,9 @@ export async function adjustBalance(
       data: {
         householdId,
         accountId,
-        categoryName,
-        amount: difference.toNumber(),
+        type: adjustment.type,
+        categoryName: adjustment.categoryName,
+        amount: adjustment.amount,
         description: input.reason || 'Balance adjustment',
         date: new Date(),
         notes: `Previous balance: ${account.balance}, New balance: ${input.newBalance}`,

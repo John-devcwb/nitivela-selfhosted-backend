@@ -25,7 +25,12 @@ export const createAccountSchema = z.object({
   // Default in service layer is 10 when not provided.
   bestDayOffset: z.number().int().min(1).max(30).optional(),
   linkedAccountId: z.string().uuid().optional(),
-});
+}).refine(
+  (data) => data.type === 'CREDIT' ||
+    (data.creditLimit === undefined && data.dueDay === undefined &&
+     data.closingDay === undefined && data.linkedAccountId === undefined),
+  { message: 'Credit card fields are only allowed on credit card accounts' },
+);
 
 export type CreateAccountInput = z.infer<typeof createAccountSchema>;
 
