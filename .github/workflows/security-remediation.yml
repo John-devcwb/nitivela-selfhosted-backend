@@ -1,0 +1,30 @@
+name: Nitivela dependency remediation preview
+on:
+  push:
+    branches: [engineering/selfhost-baseline]
+    paths: ['.github/workflows/security-remediation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HUSKY: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve compatible updates without lifecycle scripts
+        run: npm audit fix --package-lock-only --ignore-scripts --no-fund --audit-level=high || test -f package-lock.json
+      - name: Inspect proposed changes
+        run: |
+          git diff --stat
+          git diff -- package.json
+          git diff -- package-lock.json
+      - name: Audit proposed dependency tree
+        run: npm audit --audit-level=high
