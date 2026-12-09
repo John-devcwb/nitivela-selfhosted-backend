@@ -20,3 +20,9 @@ O CI Node 22 confirmou a remediação do backend no run 48351263028. A simulaç�
 
 ## 09/12/2026 — Gate de dependências aprovado nos dois repos
 O frontend passou em auditoria, build, 11 testes e typecheck após a migração dos contratos de formulário. O backend já havia passado em CI. Próximo marco: testar autenticação local e isolamento com banco descartável.
+
+## 09/12/2026 — Primeira prova com banco descartável
+
+O teste com PostgreSQL expôs uma incompatibilidade de versões do Prisma que passava na compilação. Após alinhar as dependências, cadastro e login locais, expiração e isolamento de contas passaram com dois usuários fictícios.
+
+GitHub Actions [48384282489](https://github.com/John-devcwb/nitivela-selfhosted-backend/actions/runs/48384282489), job 148590379445, confirmou auditoria, instalação limpa, build, testes de autenticação, migrações e teste de integração no serviço PostgreSQL 17 descartável.

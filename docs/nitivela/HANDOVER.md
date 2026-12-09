@@ -79,3 +79,9 @@ O backend d7c8181ef31a34cdcfabf1de9ca4d20ccd1b20ef passou em auditoria, instala�
 ## 2026-12-09 — Dependências aprovadas nos dois repositórios
 
 Frontend 05620a53420a228f252d718532a6cec6b5e0f412, [CI 48383121655](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48383121655), job 148586250391, aprovou auditoria, npm ci, build, 11 testes e typecheck. Backend d7c8181 teve o gate confirmado no run 48351263028. Retomar REC-004/005/007 com PostgreSQL descartável, cadastro/login, consulta de identidade, expiração/logout e isolamento. Permanece pendente a homologação no navegador e no banco. Lint completo do frontend tem 47 erros e 3 avisos fora do diff de remediação.
+
+## 2026-12-09 — Integração do backend com banco descartável
+
+Backend 4e731ca808f15015269e6992dff87dae1e499f1e passou em prontidão, cadastro, login, identidade, expiração e isolamento de contas com PostgreSQL descartável. A incompatibilidade entre gerador e runtime do Prisma foi corrigida. Próximo passo: homologar sessão/logout no navegador com banco de teste e ampliar o isolamento para os demais recursos prioritários. Revogação antecipada continua no backlog.
+
+GitHub Actions [48384282489](https://github.com/John-devcwb/nitivela-selfhosted-backend/actions/runs/48384282489), job 148590379445, confirmou auditoria, instalação limpa, build, testes de autenticação, migrações e teste de integração no serviço PostgreSQL 17 descartável.

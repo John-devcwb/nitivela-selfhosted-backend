@@ -20,3 +20,9 @@ Um commit técnico agrupado de backend (d7c8181ef31a34cdcfabf1de9ca4d20ccd1b20ef
 
 ## 2026-12-09 — Remediação frontend
 Um commit técnico (05620a53420a228f252d718532a6cec6b5e0f412), 23 arquivos, 1.017 adições e 2.630 remoções, concentradas no lockfile. Auditoria npm local: 18 → 0 alertas desde a base anterior. Candidato corrigido: 27 → 0 diagnósticos TypeScript. CI 48383121655 aprovou 11 testes (8 financeiros, 3 de schemas). Lint completo registrou 47 erros e 3 avisos em arquivos fora do diff. A árvore remota foi comparada com a árvore preparada localmente antes de atualizar a branch. Sem evidência visual aplicável a esta etapa. Cobrança não consultada.
+
+## 2026-12-09 — PostgreSQL descartável e autenticação
+
+Um commit técnico (4e731ca808f15015269e6992dff87dae1e499f1e), 5 arquivos, 146 adições e 30 remoções. Primeira tentativa de readiness expôs incompatibilidade do Prisma em runtime. A preparação aplicou 20 migrações em banco local novo. Após a correção, 16 requisições HTTP internas exercitaram o fluxo com dois usuários sintéticos. Auditoria npm local sem alertas. O teste da suíte com PostgreSQL passou e encerrou o serviço local. Sem evidência visual aplicável a esta etapa.
+
+GitHub Actions [48384282489](https://github.com/John-devcwb/nitivela-selfhosted-backend/actions/runs/48384282489), job 148590379445, confirmou auditoria, instalação limpa, build, testes de autenticação, migrações e teste de integração no serviço PostgreSQL 17 descartável.

@@ -26,3 +26,9 @@ O commit de remediação backend passou também no CI Node 22, run 48351263028. 
 
 ## Marco de engenharia — remediação frontend
 A auditoria local caiu de 18 alertas para zero. O CI Node 22 confirmou o gate de dependências, build, oito testes financeiros, três testes de schemas e typecheck. Autenticação ponta a ponta, isolamento e homologação permanecem pendentes.
+
+## Marco de engenharia — autenticação local com PostgreSQL
+
+A primeira execução real detectou divergência do Prisma entre geração e runtime. Após corrigir o lockfile, a prova validou 20 migrações, cadastro, login, identidade, expiração e isolamento de contas com dois usuários sintéticos. A homologação no navegador permanece pendente.
+
+GitHub Actions [48384282489](https://github.com/John-devcwb/nitivela-selfhosted-backend/actions/runs/48384282489), job 148590379445, confirmou auditoria, instalação limpa, build, testes de autenticação, migrações e teste de integração no serviço PostgreSQL 17 descartável.
