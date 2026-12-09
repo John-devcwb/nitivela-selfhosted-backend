@@ -11,6 +11,7 @@ import { CategoryName } from '../../shared/enums/index.js';
 import { isCustomCategoryName, toCustomCategoryId, toCustomCategoryName } from '../../shared/utils/categoryHelpers.js';
 import { executeRecurringTransaction } from '../recurring-transactions/recurring-transactions.service.js';
 import { applyTransfer, applyAllocation, applyDeallocation, recalculateCreditCardLimit, updateBalanceForNormalTransaction } from '../../shared/services/balance.service.js';
+import { assertInvoicePaymentAmount } from './invoice-payment.js';
 import type {
   CreateTransactionInput,
   UpdateTransactionInput,
@@ -2178,6 +2179,7 @@ export async function payCreditCardInvoice(input: PayInvoiceInput) {
     if (amountToPay <= 0) {
       throw new BadRequestError('Payment amount must be greater than zero');
     }
+    assertInvoicePaymentAmount(amountToPay, invoice.total);
 
     // 5. Create payment transaction in source account (EXPENSE: saída da conta para pagar a fatura)
     const paymentTransaction = await tx.transaction.create({

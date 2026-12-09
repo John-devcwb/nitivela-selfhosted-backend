@@ -44,7 +44,12 @@ export const createTransactionSchema = z.object({
   installmentId: z.string().optional(),
   installmentNumber: z.number().int().positive().optional(),
   totalInstallments: z.number().int().positive().optional(),
-  attachmentUrl: z.string().max(500).optional(), // Pode ser URL ou identificador técnico (ex: invoice_pay:xxx:xxx)
+  // Reserved technical identifiers (invoice_pay:...) are server-generated only;
+  // accepting them from clients would let a fake payment settle an invoice.
+  attachmentUrl: z.string().max(500).refine(
+    (val) => !val.startsWith('invoice_pay:'),
+    'attachmentUrl uses a reserved prefix',
+  ).optional(),
   // Split expense fields (only for EXPENSE transactions in shared households)
   isSplit: z.boolean().optional().default(false),
   splits: z.array(transactionSplitInputSchema).optional(), // Array of splits when isSplit is true
@@ -99,6 +104,16 @@ export const createTransactionSchema = z.object({
 }, {
   message: 'Splits must be provided when isSplit is true, must sum to transaction amount, and only apply to EXPENSE transactions',
   path: ['splits'],
+}).refine((data) => {
+  // Installment fields are all-or-nothing and number must fit the total,
+  // so parts can sum to the contracted amount (REC-010).
+  const hasAny = data.installmentId !== undefined || data.installmentNumber !== undefined || data.totalInstallments !== undefined;
+  if (!hasAny) return true;
+  return !!data.installmentId && data.installmentNumber !== undefined &&
+    data.totalInstallments !== undefined && data.installmentNumber <= data.totalInstallments;
+}, {
+  message: 'Installment fields must be complete and installmentNumber <= totalInstallments',
+  path: ['installmentNumber'],
 });
 
 export type CreateTransactionInput = z.infer<typeof createTransactionSchema>;
@@ -119,7 +134,10 @@ export const updateTransactionSchema = z.object({
   installmentId: z.string().nullable().optional(),
   installmentNumber: z.number().int().positive().nullable().optional(),
   totalInstallments: z.number().int().positive().nullable().optional(),
-  attachmentUrl: z.string().max(500).nullable().optional(), // Pode ser URL ou identificador técnico (ex: invoice_pay:xxx:xxx)
+  attachmentUrl: z.string().max(500).refine(
+    (val) => !val.startsWith('invoice_pay:'),
+    'attachmentUrl uses a reserved prefix',
+  ).nullable().optional(),
 });
 
 export type UpdateTransactionInput = z.infer<typeof updateTransactionSchema>;
@@ -181,6 +199,24 @@ export const batchCreateTransactionsSchema = z.object({
       totalInstallments: z.number().int().positive().optional(),
     })
   ).min(1).max(100),
+}).superRefine((data, ctx) => {
+  const seen = new Set<string>();
+  data.transactions.forEach((t, i) => {
+    const hasAny = t.installmentId !== undefined || t.installmentNumber !== undefined || t.totalInstallments !== undefined;
+    if (hasAny && (!t.installmentId || t.installmentNumber === undefined ||
+        t.totalInstallments === undefined || t.installmentNumber > t.totalInstallments)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['transactions', i, 'installmentNumber'],
+        message: 'Installment fields must be complete and installmentNumber <= totalInstallments' });
+    }
+    if (t.installmentId && t.installmentNumber !== undefined) {
+      const key = `${t.installmentId}:${t.installmentNumber}`;
+      if (seen.has(key)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['transactions', i, 'installmentNumber'],
+          message: 'Duplicate installment number for the same purchase' });
+      }
+      seen.add(key);
+    }
+  });
 });
 
 export type BatchCreateTransactionsInput = z.infer<typeof batchCreateTransactionsSchema>;
