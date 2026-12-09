@@ -19,6 +19,8 @@ const envSchema = z.object({
 
   // Server
   PORT: z.coerce.number().default(3000),
+  // Only enable behind a trusted reverse proxy; otherwise clients can spoof X-Forwarded-For.
+  TRUST_PROXY: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
 
   // Rate limiting

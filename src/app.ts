@@ -44,7 +44,7 @@ export async function buildApp(): Promise<FastifyInstance> {
             },
           },
     },
-    trustProxy: true,
+    trustProxy: env.TRUST_PROXY,
   });
 
   console.log('✅ Fastify instance created');
