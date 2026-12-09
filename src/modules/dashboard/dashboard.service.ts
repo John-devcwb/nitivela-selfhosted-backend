@@ -1,7 +1,6 @@
 import { prisma } from '../../shared/db/prisma.js';
 import { parseMonthFilter } from '../../shared/utils/pagination.js';
-import { AccountType, TransactionType, CategoryType, GENERAL_BUDGET_CATEGORY, getCategoriesByType, getCategoryColor, CATEGORY_NAME_DISPLAY } from '../../shared/enums/index.js';
-import { isCustomCategoryName, toCustomCategoryName } from '../../shared/utils/categoryHelpers.js';
+import { AccountType, TransactionType, CategoryType, GENERAL_BUDGET_CATEGORY, getCategoriesByType } from '../../shared/enums/index.js';
 import type {
   DashboardOverviewQuery,
   DashboardOverviewResponse,

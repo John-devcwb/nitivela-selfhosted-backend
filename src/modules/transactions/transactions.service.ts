@@ -19,7 +19,6 @@ import type {
   BatchCreateTransactionsInput,
   BatchDeleteTransactionsInput,
   PayInvoiceInput,
-  CreditCardInvoiceParams,
   UndoPaymentParams,
 } from './transactions.schema.js';
 
@@ -888,7 +887,7 @@ export async function updateTransaction(
         let iterationsProcessed = 0;
         
         // Start from the next occurrence after the current transaction date
-        let currentDate = new Date(transactionDate);
+        const currentDate = new Date(transactionDate);
         
         // Calculate next date based on frequency
         switch (recurring.frequency) {
@@ -1511,8 +1510,8 @@ export async function getMonthlyRecap(query: { householdId: string; month?: stri
     },
   });
 
-  const incomeCategories = getCategoriesByType(CategoryType.INCOME);
-  const expenseCategories = getCategoriesByType(CategoryType.EXPENSE);
+  const _incomeCategories = getCategoriesByType(CategoryType.INCOME);
+  const _expenseCategories = getCategoriesByType(CategoryType.EXPENSE);
 
   // Calculate current month stats
   let income = 0;
@@ -1764,7 +1763,7 @@ export async function calculateCreditCardInvoice(
   // Se closingDay estiver definido, usar período de fechamento; senão, usar mês completo
   let invoiceStart: Date;
   let invoiceEnd: Date;
-  let previousPeriodStart: Date;
+  let _previousPeriodStart: Date;
   
   if (account.closingDay) {
     const closingDay = account.closingDay;
@@ -1772,12 +1771,12 @@ export async function calculateCreditCardInvoice(
     // Exemplo: se closingDay = 7 e month = 2024-02, a fatura é de 7/jan até 6/fev
     invoiceStart = new Date(year, monthNum - 2, closingDay); // Mês anterior, dia de fechamento
     invoiceEnd = new Date(year, monthNum - 1, closingDay - 1, 23, 59, 59, 999); // Mês atual, dia anterior ao fechamento
-    previousPeriodStart = new Date(year, monthNum - 3, closingDay); // Período anterior
+    _previousPeriodStart = new Date(year, monthNum - 3, closingDay); // Período anterior
   } else {
     // Comportamento padrão: mês completo (compatibilidade com contas antigas)
     invoiceStart = new Date(year, monthNum - 1, 1);
     invoiceEnd = new Date(year, monthNum, 0, 23, 59, 59, 999);
-    previousPeriodStart = new Date(year, monthNum - 2, 1);
+    _previousPeriodStart = new Date(year, monthNum - 2, 1);
   }
 
   // Get all transactions of the credit card before the invoice period
@@ -1820,7 +1819,7 @@ export async function calculateCreditCardInvoice(
 
   // Calculate previous balance based on transactions
   // Previous balance = all net expenses (expenses - income) before this month - all payments before this month
-  let previousBalance = 0;
+  let previousBalance: number;
   
   if (previousTransactions.length > 0) {
     // Calculate based on previous transactions (considering both expenses and income)
@@ -1992,8 +1991,8 @@ export async function payCreditCardInvoice(input: PayInvoiceInput) {
 
   // Parse month
   const [year, monthNum] = month.split('-').map(Number);
-  const monthStart = new Date(year, monthNum - 1, 1);
-  const monthEnd = new Date(year, monthNum, 0, 23, 59, 59, 999);
+  const _monthStart = new Date(year, monthNum - 1, 1);
+  const _monthEnd = new Date(year, monthNum, 0, 23, 59, 59, 999);
   const monthKey = `${year}-${monthNum - 1}`;
   const technicalIdentifier = `invoice_pay:${accountId}:${monthKey}`;
 
@@ -2080,7 +2079,7 @@ export async function payCreditCardInvoice(input: PayInvoiceInput) {
 
     // Calculate previous balance based on transactions
     // Previous balance = all expenses before this month - all payments before this month
-    let invoicePreviousBalance = 0;
+    let invoicePreviousBalance: number;
     
     if (invoicePreviousTransactions.length > 0) {
       // Calculate based on previous transactions
@@ -2329,16 +2328,16 @@ export async function undoCreditCardPayment(
     
     // Se closingDay estiver definido, usar período de fechamento; senão, usar mês completo
     let monthStart: Date;
-    let monthEnd: Date;
+    let _monthEnd: Date;
     
     if (creditCard.closingDay) {
       const closingDay = creditCard.closingDay;
       monthStart = new Date(year, monthIndex - 1, closingDay); // Mês anterior, dia de fechamento
-      monthEnd = new Date(year, monthIndex, closingDay - 1, 23, 59, 59, 999); // Mês atual, dia anterior ao fechamento
+      _monthEnd = new Date(year, monthIndex, closingDay - 1, 23, 59, 59, 999); // Mês atual, dia anterior ao fechamento
     } else {
       // Comportamento padrão: mês completo
       monthStart = new Date(year, monthIndex, 1);
-      monthEnd = new Date(year, monthNum, 0, 23, 59, 59, 999);
+      _monthEnd = new Date(year, monthNum, 0, 23, 59, 59, 999);
     }
 
     // 4. Return amount to credit card balance (increase debt)

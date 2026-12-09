@@ -1,7 +1,6 @@
 import { prisma } from '../../shared/db/prisma.js';
 import { NotificationType } from './notifications.schema.js';
 import { createNotification } from './notifications.service.js';
-import { Prisma } from '../../generated/prisma/client.js';
 import { CategoryName, CATEGORY_NAME_DISPLAY } from '../../shared/enums/index.js';
 import { isCustomCategoryName, toCustomCategoryId } from '../../shared/utils/categoryHelpers.js';
 

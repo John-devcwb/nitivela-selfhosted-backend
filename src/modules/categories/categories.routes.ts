@@ -216,7 +216,7 @@ export async function categoryRoutes(app: FastifyInstance) {
     const body = updateCategorySchema.parse(request.body);
 
     const authUser = getAuthUser(request);
-    const user = await getUserByFirebaseUid(authUser.uid, authUser.email);
+    const _user = await getUserByFirebaseUid(authUser.uid, authUser.email);
     const cat = await prisma.category.findFirst({ where: { id: categoryId }, select: { householdId: true } });
     if (!cat) throw new NotFoundError('Category');
     await requireEditor(request, cat.householdId);

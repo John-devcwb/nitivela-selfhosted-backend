@@ -3,7 +3,6 @@ import { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../shared/db/prisma.js';
 import { NotFoundError, ConflictError, BadRequestError } from '../../shared/errors/index.js';
 import type { CreateHouseholdInput, UpdateHouseholdInput, InviteMemberInput } from './households.schema.js';
-import { CategoryName, CategoryType, getDefaultCategoriesByType, getCategoryColor } from '../../shared/enums/index.js';
 
 /**
  * Create a new household with the creator as OWNER

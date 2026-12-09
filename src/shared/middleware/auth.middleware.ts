@@ -53,7 +53,7 @@ export function authMiddleware(options: { requireEmailVerified?: boolean } = {})
 
   return async function authenticate(
     request: FastifyRequest,
-    reply: FastifyReply
+    _reply: FastifyReply
   ): Promise<void> {
     // Extract token from header
     const token = extractBearerToken(request);

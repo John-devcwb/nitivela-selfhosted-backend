@@ -4,7 +4,6 @@ import { getUserByFirebaseUid } from '../../shared/middleware/authorization.midd
 import { prisma } from '../../shared/db/prisma.js';
 import { NotFoundError } from '../../shared/errors/index.js';
 import {
-  getUserById,
   updateUserPreferences,
   getOrCreateReferralCode,
   deleteUser,

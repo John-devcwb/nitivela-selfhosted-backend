@@ -168,7 +168,7 @@ export async function listAccounts(query: ListAccountsQuery, userId?: string) {
   });
 
   // If userId is provided and this is a shared household, include shared personal accounts
-  let sharedAccounts: Array<typeof householdAccounts[0] & { accountOwnerId: string; isPersonal: boolean }> = [];
+  const sharedAccounts: Array<typeof householdAccounts[0] & { accountOwnerId: string; isPersonal: boolean }> = [];
   if (userId) {
     // Get user's personal household (oldest household)
     const userMemberships = await prisma.householdMember.findMany({
@@ -183,7 +183,7 @@ export async function listAccounts(query: ListAccountsQuery, userId?: string) {
 
     if (isSharedHousehold && personalHousehold) {
       // Get current user's membership to check their shared accounts
-      const currentUserMembership = await prisma.householdMember.findFirst({
+      const _currentUserMembership = await prisma.householdMember.findFirst({
         where: {
           householdId,
           userId,
@@ -223,7 +223,7 @@ export async function listAccounts(query: ListAccountsQuery, userId?: string) {
       // Get shared accounts from each member (including current user's own shared accounts)
       for (const member of membersWithAccess) {
         const sharedIds = member.sharedAccountIds;
-        const hasSpecificSharedAccounts = Array.isArray(sharedIds) && sharedIds.length > 0 && sharedIds.every((id: unknown) => typeof id === 'string');
+        const _hasSpecificSharedAccounts = Array.isArray(sharedIds) && sharedIds.length > 0 && sharedIds.every((id: unknown) => typeof id === 'string');
 
         // Get member's personal household
         const memberPersonalHousehold = await prisma.householdMember.findFirst({
@@ -349,7 +349,7 @@ export async function listAvailableAccounts(householdId: string, userId: string,
 
   // If this is a shared household, include shared personal accounts (from all members including current user)
   // Only include accounts that are explicitly shared via sharedAccountIds
-  let sharedPersonalAccounts: Array<typeof householdAccounts[0] & { accountOwnerId: string }> = [];
+  const sharedPersonalAccounts: Array<typeof householdAccounts[0] & { accountOwnerId: string }> = [];
   if (isSharedHousehold && personalHousehold) {
     // Get all household members (including current user) to check their shared accounts
     const allHouseholdMembers = await prisma.householdMember.findMany({
@@ -378,7 +378,7 @@ export async function listAvailableAccounts(householdId: string, userId: string,
     for (const member of membersWithAccess) {
       // Check if member has specific account IDs shared (new feature)
       const sharedIds = member.sharedAccountIds;
-      const hasSpecificSharedAccounts = Array.isArray(sharedIds) && sharedIds.length > 0 && sharedIds.every((id: unknown) => typeof id === 'string');
+      const _hasSpecificSharedAccounts = Array.isArray(sharedIds) && sharedIds.length > 0 && sharedIds.every((id: unknown) => typeof id === 'string');
 
       // Get personal household of this member
       const memberPersonalHousehold = await prisma.householdMember.findFirst({
