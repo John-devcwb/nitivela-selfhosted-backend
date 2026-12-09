@@ -1,0 +1,59 @@
+# Nitivela — Handover de engenharia e gestão
+Versão 1.0 | 2026-12-09 | Estado: desenvolvimento, não liberado.
+
+## 1. Protocolo obrigatório de retomada
+Leia este documento, [PROJECT_SPEC.md](PROJECT_SPEC.md) e [SPRINT_01.md](SPRINT_01.md) integralmente. A especificação é a autoridade para decisões aprovadas; a sprint é o histórico de evidências; este handover orienta a continuidade. Em conflito, preserve decisões aprovadas e verifique o estado real dos repositórios. Não reinicie o /grill-me nem refaça trabalho existente. Consulte HEAD, diffs, workflows e logs atuais antes de alterar código. Relatos de outros chats são pistas, não evidências de execução.
+
+## 2. Repositórios e governança
+- Backend: https://github.com/John-devcwb/recta-selfhosted-backend
+- Frontend: https://github.com/John-devcwb/recta-selfhosted-frontend
+- Branch de ambos: engineering/selfhost-baseline. Main protegida por regra operacional: não editar ou mesclar sem autorização.
+- John é titular e homologador; agente assume engenharia, arquitetura, pesquisa, implementação, revisão, testes e documentação dentro das ferramentas disponíveis. Não exigir autorização repetitiva para trabalho reversível na branch. Solicitar intervenção somente para bloqueio real, decisão estratégica, despesa, ação irreversível ou homologação.
+- Orçamento autorizado R$0. Não cadastrar pagamento, contratar serviços ou exceder franquia. Controle GitHub Actions confirmado por capturas anteriores: orçamento US$0, stop usage ativo, sem método de pagamento; armazenamento próximo do limite. Conferir condições atuais antes de novas execuções se houver sinal de limite. Sem cache/artefatos persistentes; pushes apenas docs não disparam CI.
+- Não publicar, apagar dados, migrar histórico ou renomear repos nesta fase. Banco novo planejado, não provisionado por este handover.
+
+## 3. Produto e decisões bloqueadas
+Marca Nitivela, slogan Clareza para evoluir, propósito Transformar clareza financeira em liberdade de escolha. Missão, visão, valores e proposta de valor completos na especificação. Nome original apenas em referências técnicas e atribuições. INPI sem registro encontrado segundo consulta de John; não equivale a registro ou exclusividade. Identidade visual definitiva, domínios e similaridade pendentes.
+D01–D17: produto pessoal com potencial comercial; evolução incremental; custo zero; cadastro público futuro; individual sem compartilhamento inicial; importação híbrida OFX/CSV/XLSX/PDF; automação adaptativa supervisionada determinística; dívidas/reembolsos separados; dashboard central; PWA; backup manual pessoal; banco novo; MLP; qualidade rigorosa; lançamento progressivo; gratuito inicialmente; backup automatizado e restauração antes de terceiros. Preservar as formulações completas da especificação. Roadmap REC-001–031: auditoria/CI, independência/isolamento, integridade/importação/exportação, diferenciação, experiência, homologação, segurança e lançamento, validação comercial. Não antecipar monetização, Open Finance ou compartilhamento.
+
+## 4. Arquitetura e estado técnico
+React/TypeScript/Vite, Node/Fastify/TypeScript, PostgreSQL/Prisma, Node22 no CI. Reutilizar software e preservar MIT/atribuições; licença frontend e dependências ainda requerem auditoria. Hospedagem não escolhida; comparar comprar/integrar/construir e TCO antes de decidir.
+Backend: modo local com scrypt e JWT HMAC (8h), /auth/mode, /auth/register, /auth/login, middleware local e migração de senha; Firebase legado condicionado ao modo. AUTH_MODE padrão firebase; local exige AUTH_JWT_SECRET >=32. Não expor segredo. Registro cria usuário e household; atomicidade, verificação email, recuperação, revogação, rate limit, trustProxy, CORS, readiness/migração e isolamento requerem revisão. Não considerar pronto para público.
+Frontend: localAuth.ts guarda token em memória; api.ts prioriza token local (dce5f88). AuthContext, tipos, Login, inicialização Firebase, analytics e demais consumidores ainda precisam integração/auditoria. Não simular Firebase User com cast. Identidade de banco vem da API, não do UID Firebase. Definir sessão, expiração, logout, limpeza de cache e comportamento de reload com testes.
+Households internos podem permanecer como estrutura técnica; funcionalidades de compartilhamento herdadas não integram lançamento individual.
+
+## 5. Evidências e ponto de retomada
+Backend CI 48134362863: npm ci, build e test:auth aprovados; não prova integração DB. Frontend último resultado comprovado nesta conversa: run 48316998415, commit 5df5f29, npm ci e build aprovados, 5 testes de saldo + 3 de divisão aprovados, 20.020 combinações de divisão verificadas, typecheck reprovado com 17 diagnósticos (84 iniciais, redução 79,8%).
+https://github.com/John-devcwb/recta-selfhosted-frontend/actions/runs/48316998415
+Commits posteriores conferidos por leitura após escrita, mas sem CI confirmado nesta conversa:
+- f55a783, 2bd5d5c, 87dbf3c, 559dbbb, 8565f11: contratos Translations em AccountSelector, AccountSidebar, TransactionList, TransactionFilters, BudgetList; metadados nullable em AccountSelector.
+- 1882cd9: valida preferências de widgets recebidas, fallback por campo inválido, sem cast inseguro; testes específicos pendentes.
+- fd62465: HouseholdMembersModal usa ID da API e booleano explícito; testes de identidade/isolamento pendentes.
+Último commit frontend conhecido nesta conversa: fd624651d425c5a1f03dd5f00706560766a845f9, não afirmar que é HEAD atual.
+Novo chat relatou 17/17 diagnósticos tratados por inspeção, inclusive Reports e CreditCards; não apresentou commit/run/log que confirme esses últimos tratamentos. Não repetir correções automaticamente nem declarar zero erros. Conferir HEAD e pipeline real.
+Diagnósticos da última execução: membros 4, preferências 2, contas 4, orçamentos 1, cartões 1, relatórios 3, transações 2. Atenção: AccountSelector email nullable pode ainda precisar ajuste; verificar código e compilador.
+
+## 6. Próxima atividade executável
+1. Consultar HEAD de ambos repos e runs do commit frontend atual. Ler jobs/logs; se não houver execução correspondente, disparar workflow existente somente se disponível e dentro da franquia. Não criar commit vazio apenas para disparar CI.
+2. Corrigir diagnósticos reais, especialmente Reports (contrato API versus domínio, classificação financeira) e CreditCards (prop selectedMonth, preservar semântica do período). Inspecionar consumidores e helpers; não presumir que ainda estão quebrados.
+3. Confirmar no mesmo commit npm ci, build, 8 testes financeiros ou mais e tsc --noEmit com zero erros. Registrar run, job, SHA, contagens e limitações.
+4. Depois retomar REC-004/005: autenticação local ponta a ponta, modo descoberto via API, login/cadastro/logout/expiração, integração DB e isolamento. Não homologar antes de gates aplicáveis.
+5. Atualizar sprint e este handover quando houver novo marco; manter referências históricas e evitar divergência documental.
+
+## 7. Riscos e regras preventivas
+- FIN-001: saldo negativo ocultado por clamp, corrigido com Red–Green comprovado; reconciliação silenciosa de total ainda a investigar.
+- Divisão em centavos: soma exata e não negatividade testadas; UX commit on blur e integração ainda pendentes.
+- Cache de transações: dedup por ID e escopo de filtros não equivale a idempotência de importação/banco. Validar paginação real e itens, testes dedicados.
+- FixedVsVariableWidget: possível dupla contagem de recorrências reais/projetadas, hipótese a investigar. Datas inválidas descartadas e fallback EXPENSE para tipo desconhecido precisam auditoria. Não inventar valores ou classificações.
+- Regras financeiras completas na especificação: transferências e pagamento de fatura não duplicam despesas; empréstimos/reembolsos não são renda; limite e recebíveis não são caixa; parcelas conservam total; realizado separado de projetado; importação com prévia, confirmação, rastreabilidade, dedup e reversão.
+- Não desativar typecheck, usar any/casts para esconder erros, substituir valores financeiros ausentes por zero ou alterar saldos silenciosamente.
+- Corrupção anterior em auth.routes.ts por substituição textual: usar operações seguras, verificar diff e releitura exata, depois build/teste. Releitura não equivale a execução.
+- Agrupar alterações coerentes quando ferramenta permitir, evitar CI redundante e consumo desnecessário. Não alegar gasto zero atual sem evidência de billing; orçamento autorizado é zero.
+
+## 8. Gates e comunicação
+DoD da especificação: requisitos, revisão, build, testes unitários/integração/E2E/regressão proporcionais, segurança, integridade, desktop/mobile/PWA, documentação e reversão. S0/S1 bloqueiam publicação. Antes de terceiros: email verificado, recuperação, revogação, antiabuso, isolamento, backup criptografado independente/restauração, LGPD e monitoramento.
+Ao receber "avance", executar ferramentas e trabalho real; não responder apenas com plano quando execução é possível. Se falhar, relatar ferramenta/erro observado e tentativa de recuperação, sem inventar bloqueio ou progresso. Distinguir código escrito, conferido, compilado, testado e homologado. Não prometer trabalho em segundo plano.
+Para apresentação final: registrar problema, alternativas, decisão, tecnologias, dificuldades, solução, commits, evidências, testes, custos, limitações e aprendizados. Estrutura sugerida: identidade, problema, mercado, estratégia /grill-me, arquitetura, jornada, colaboração IA, demonstração, qualidade/segurança, resultados e futuro. Telas sem dados pessoais.
+
+## 9. Comando de retomada
+Leia HANDOVER.md, PROJECT_SPEC.md e SPRINT_01.md na branch engineering/selfhost-baseline do backend. Reconcilie HEAD e CI dos dois repositórios e execute a próxima atividade da seção 6. Preserve D01–D17, main e orçamento zero. Assuma engenharia autonomamente dentro das ferramentas disponíveis. Registre evidências e solicite John somente nos casos da seção 2.
