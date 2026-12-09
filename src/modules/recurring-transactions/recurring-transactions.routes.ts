@@ -11,7 +11,10 @@ import {
   executeRecurringTransactionSchema,
   recurringTransactionIdParamSchema,
   listRecurringTransactionsQuerySchema,
+  recurringProjectionsQuerySchema,
 } from './recurring-transactions.schema.js';
+import { parseProjectionRange } from './projections.js';
+import { BadRequestError } from '../../shared/errors/index.js';
 import * as recurringTransactionsService from './recurring-transactions.service.js';
 
 export async function recurringTransactionRoutes(app: FastifyInstance) {
@@ -112,6 +115,54 @@ export async function recurringTransactionRoutes(app: FastifyInstance) {
       success: true,
       data: due,
     });
+  });
+
+  /**
+   * GET /recurring-transactions/projections?householdId&from&to
+   * Projected occurrences of active rules (frontend useRecurringProjections).
+   * Read-only: never creates transactions or touches balances.
+   */
+  app.get('/projections', {
+    schema: {
+      description: 'Projected occurrences of active recurring transactions',
+      tags: ['Recurring Transactions'],
+      security: [{ bearerAuth: [] }],
+      querystring: {
+        type: 'object',
+        required: ['from', 'to'],
+        properties: {
+          householdId: { type: 'string', format: 'uuid' },
+          from: { type: 'string', format: 'date' },
+          to: { type: 'string', format: 'date' },
+        },
+      },
+      response: {
+        200: {
+          type: 'object',
+          properties: {
+            success: { type: 'boolean' },
+            data: {
+              type: 'array',
+              items: { type: 'object', additionalProperties: true }
+            },
+          },
+        },
+      },
+    },
+  }, async (request, reply) => {
+    const query = recurringProjectionsQuerySchema.parse(request.query);
+    let range: { from: Date; to: Date };
+    try {
+      range = parseProjectionRange(query.from, query.to);
+    } catch (error) {
+      throw new BadRequestError(error instanceof Error ? error.message : 'Invalid range');
+    }
+    const householdId = query.householdId || await ensurePersonalHousehold(request);
+    await requireHouseholdMember(request, householdId);
+    const projections = await recurringTransactionsService.getRecurringProjections(
+      householdId, range.from, range.to
+    );
+    return reply.send({ success: true, data: projections });
   });
 
   /**

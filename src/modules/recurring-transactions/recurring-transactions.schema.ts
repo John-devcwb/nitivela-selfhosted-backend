@@ -71,6 +71,15 @@ export type ListRecurringTransactionsQuery = z.infer<
 >;
 
 /**
+ * Projected occurrences query (frontend useRecurringProjections contract)
+ */
+export const recurringProjectionsQuerySchema = z.object({
+  householdId: z.string().uuid().optional(),
+  from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+
+/**
  * Execute recurring transaction
  * REGRA DE NEGÓCIO:
  * - paid: true para cartão de crédito (consome limite imediatamente)

@@ -10,36 +10,7 @@ import type {
   ListRecurringTransactionsQuery,
   ExecuteRecurringTransactionInput,
 } from './recurring-transactions.schema.js';
-
-/**
- * Calculate next run date based on frequency
- */
-function calculateNextRunDate(
-  currentDate: Date,
-  frequency: 'DAILY' | 'WEEKLY' | 'BIWEEKLY' | 'MONTHLY' | 'YEARLY'
-): Date {
-  const next = new Date(currentDate);
-
-  switch (frequency) {
-    case 'DAILY':
-      next.setDate(next.getDate() + 1);
-      break;
-    case 'WEEKLY':
-      next.setDate(next.getDate() + 7);
-      break;
-    case 'BIWEEKLY':
-      next.setDate(next.getDate() + 14);
-      break;
-    case 'MONTHLY':
-      next.setMonth(next.getMonth() + 1);
-      break;
-    case 'YEARLY':
-      next.setFullYear(next.getFullYear() + 1);
-      break;
-  }
-
-  return next;
-}
+import { buildProjections, calculateNextRunDate } from './projections.js';
 
 /**
  * REGRA DE NEGÓCIO CRÍTICA:
@@ -501,3 +472,34 @@ export async function getDueRecurringTransactions(householdId: string) {
   return due;
 }
 
+
+/**
+ * Projected occurrences of active rules in [from, to] (REC-005).
+ * Read-only: creates no transactions and touches no balances.
+ */
+export async function getRecurringProjections(householdId: string, from: Date, to: Date) {
+  const rules = await prisma.recurringTransaction.findMany({
+    where: { householdId, isActive: true },
+    include: { account: { select: { id: true, name: true, type: true } } },
+    orderBy: { nextRunAt: 'asc' },
+  });
+
+  const customIds = rules
+    .filter((r) => isCustomCategoryName(r.categoryName))
+    .map((r) => toCustomCategoryId(r.categoryName)!);
+  const customTypes = new Map<string, string>();
+  if (customIds.length) {
+    const categories = await prisma.category.findMany({
+      where: { id: { in: customIds }, householdId },
+      select: { id: true, type: true },
+    });
+    for (const category of categories) customTypes.set(category.id, category.type);
+  }
+
+  return buildProjections(
+    rules.map((r) => ({ ...r, amount: r.amount.toNumber() })),
+    from,
+    to,
+    customTypes,
+  );
+}
