@@ -10,8 +10,22 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: nitivela_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U test -d nitivela_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
-      DATABASE_URL: postgresql://test:test@localhost:5432/test
+      DATABASE_URL: postgresql://test:test@localhost:5432/nitivela_test
       AUTH_MODE: local
       AUTH_JWT_SECRET: ci-only-test-secret-not-for-production-123456
     steps:
@@ -24,3 +38,5 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run test:auth
+      - run: npm run db:deploy
+      - run: npm run test:auth:integration
