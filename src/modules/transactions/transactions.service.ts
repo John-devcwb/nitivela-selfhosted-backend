@@ -11,7 +11,7 @@ import { CategoryName } from '../../shared/enums/index.js';
 import { isCustomCategoryName, toCustomCategoryId, toCustomCategoryName } from '../../shared/utils/categoryHelpers.js';
 import { executeRecurringTransaction } from '../recurring-transactions/recurring-transactions.service.js';
 import { applyTransfer, applyAllocation, applyDeallocation, recalculateCreditCardLimit, updateBalanceForNormalTransaction } from '../../shared/services/balance.service.js';
-import { assertInvoicePaymentAmount } from './invoice-payment.js';
+import { assertInvoicePaymentAmount, isInvoicePayment } from './invoice-payment.js';
 import type {
   CreateTransactionInput,
   UpdateTransactionInput,
@@ -533,6 +533,12 @@ export async function getTransaction(transactionId: string) {
     throw new NotFoundError('Transaction');
   }
 
+  // Invoice payments move two balances; generic edit/delete would revert
+  // only one side. Undo goes through undoCreditCardPayment.
+  if (isInvoicePayment(transaction)) {
+    throw new BadRequestError('Invoice payment cannot be edited or deleted directly; undo the payment instead');
+  }
+
   // Convert Prisma.Decimal to number for JSON serialization
   return {
     ...transaction,
@@ -718,6 +724,12 @@ export async function updateTransaction(
 
   if (!existingTransaction) {
     throw new NotFoundError('Transaction');
+  }
+
+  // Invoice payments move two balances; generic edit/delete would revert
+  // only one side. Undo goes through undoCreditCardPayment.
+  if (isInvoicePayment(existingTransaction)) {
+    throw new BadRequestError('Invoice payment cannot be edited or deleted directly; undo the payment instead');
   }
 
   // Validate new account if provided (and different from current)
@@ -1370,10 +1382,9 @@ export async function getTransactionSummary(query: TransactionSummaryQuery) {
       continue;
     }
     
-    // Exclude credit card transactions from P&L calculations
-    // Credit card expenses don't represent actual cash outflow until the invoice is paid
-    // The real expense is recorded when paying the invoice via a bank account transaction
-    if (t.account && t.account.type === AccountType.CREDIT) {
+    // Competência: card purchases count on the purchase date; paying the
+    // invoice is a transfer and never counts as expense.
+    if (isInvoicePayment(t)) {
       continue;
     }
     
@@ -1427,11 +1438,12 @@ export async function getSpendingByCategory(query: TransactionSummaryQuery) {
   const customColorMap = new Map(customExpense.map((c) => [toCustomCategoryName(c.id), c.color ?? '#64748B']));
 
   const result = await prisma.transaction.groupBy({
-    by: ['categoryName'],
+    by: ['categoryName', 'type'],
     where: {
       householdId,
       ...(dateFilter && { date: dateFilter }),
       categoryName: { in: expenseCategoryNames },
+      NOT: { attachmentUrl: { startsWith: 'invoice_pay:' } },
     },
     _sum: {
       amount: true,
@@ -1444,18 +1456,26 @@ export async function getSpendingByCategory(query: TransactionSummaryQuery) {
     },
   });
 
-  return result.map((r) => {
-    if (!r.categoryName) return null;
-    const color = isCustomCategoryName(r.categoryName)
-      ? (customColorMap.get(r.categoryName) ?? '#64748B')
-      : getCategoryColor(r.categoryName as any);
-    return {
-      categoryName: r.categoryName,
-      categoryColor: color,
-      total: Math.abs(r._sum?.amount?.toNumber() || 0),
-      count: r._count,
-    };
-  }).filter((r): r is { categoryName: string; categoryColor: string; total: number; count: number } => r !== null);
+  const byCategory = new Map<string, { total: number; count: number }>();
+  for (const r of result) {
+    if (!r.categoryName) continue;
+    const entry = byCategory.get(r.categoryName) ?? { total: 0, count: 0 };
+    const sum = Math.abs(r._sum?.amount?.toNumber() || 0);
+    // Refund (estorno) reverses spending in its category.
+    entry.total += r.type === TransactionType.INCOME ? -sum : sum;
+    entry.count += r._count;
+    byCategory.set(r.categoryName, entry);
+  }
+  return Array.from(byCategory.entries())
+    .map(([categoryName, data]) => ({
+      categoryName,
+      categoryColor: isCustomCategoryName(categoryName)
+        ? (customColorMap.get(categoryName) ?? '#64748B')
+        : getCategoryColor(categoryName as any),
+      total: data.total,
+      count: data.count,
+    }))
+    .sort((a, b) => b.total - a.total);
 }
 
 /**
@@ -1525,7 +1545,7 @@ export async function getMonthlyRecap(query: { householdId: string; month?: stri
       continue;
     }
     
-    if (t.account && t.account.type === AccountType.CREDIT) {
+    if (isInvoicePayment(t)) {
       continue;
     }
     
@@ -1533,6 +1553,11 @@ export async function getMonthlyRecap(query: { householdId: string; month?: stri
     
     if (t.type === TransactionType.INCOME) {
       income += amount;
+      // Refund (estorno) on a card reverses category spending.
+      if (t.account?.type === AccountType.CREDIT && t.categoryName) {
+        const current = categoryTotals.get(t.categoryName) || { total: 0, count: 0 };
+        categoryTotals.set(t.categoryName, { total: current.total - Math.abs(amount), count: current.count });
+      }
     } else if (t.type === TransactionType.EXPENSE) {
       const absAmount = Math.abs(amount);
       expenses += absAmount;
@@ -1565,7 +1590,7 @@ export async function getMonthlyRecap(query: { householdId: string; month?: stri
     if (t.type === TransactionType.TRANSFER || t.type === TransactionType.ALLOCATION) {
       continue;
     }
-    if (t.account && t.account.type === AccountType.CREDIT) {
+    if (isInvoicePayment(t)) {
       continue;
     }
     const amount = t.amount.toNumber();
@@ -1680,33 +1705,20 @@ export async function getSpendingHeatmap(householdId: string, month?: string) {
   const monthStart = new Date(year, monthNum - 1, 1);
   const monthEnd = new Date(year, monthNum, 0, 23, 59, 59, 999);
 
-  // Get all credit card account IDs to exclude them
-  const creditCardAccounts = await prisma.account.findMany({
-    where: {
-      householdId,
-      type: AccountType.CREDIT,
-      isActive: true,
-    },
-    select: { id: true },
-  });
-  const creditCardIds = creditCardAccounts.map(a => a.id);
-
-  // Use raw SQL for efficient aggregation by day
-  // This groups expenses by day of month and sums them
+  // Daily spending by competência: card purchases on purchase date, card
+  // refunds netted on refund date, invoice payment excluded.
   const dailySpending = await prisma.$queryRaw<Array<{ day: number; amount: string }>>`
-    SELECT 
-      EXTRACT(DAY FROM date)::integer as day,
-      SUM(ABS(amount))::text as amount
-    FROM "transactions"
-    WHERE "household_id" = ${householdId}::uuid
-      AND date >= ${monthStart}
-      AND date <= ${monthEnd}
-      AND type = 'EXPENSE'
-      AND (
-        "account_id" IS NULL 
-        OR "account_id" NOT IN (SELECT unnest(${creditCardIds}::uuid[]))
-      )
-    GROUP BY EXTRACT(DAY FROM date)
+    SELECT
+      EXTRACT(DAY FROM t.date)::integer as day,
+      SUM(CASE WHEN t.type = 'EXPENSE' THEN ABS(t.amount) ELSE -ABS(t.amount) END)::text as amount
+    FROM "transactions" t
+    LEFT JOIN "accounts" a ON a.id = t.account_id
+    WHERE t."household_id" = ${householdId}::uuid
+      AND t.date >= ${monthStart}
+      AND t.date <= ${monthEnd}
+      AND (t.type = 'EXPENSE' OR (t.type = 'INCOME' AND a.type = 'CREDIT'))
+      AND (t."attachment_url" IS NULL OR t."attachment_url" NOT LIKE 'invoice_pay:%')
+    GROUP BY EXTRACT(DAY FROM t.date)
     ORDER BY day
   `;
 
@@ -2181,13 +2193,16 @@ export async function payCreditCardInvoice(input: PayInvoiceInput) {
     }
     assertInvoicePaymentAmount(amountToPay, invoice.total);
 
-    // 5. Create payment transaction in source account (EXPENSE: saída da conta para pagar a fatura)
+    // 5. Payment is a transfer bank -> card (competência: purchases already
+    // counted as expense on purchase date; payment never counts again).
     const paymentTransaction = await tx.transaction.create({
       data: {
         householdId: householdId!,
-        type: TransactionType.EXPENSE,
+        type: TransactionType.TRANSFER,
         accountId: sourceAccountId,
-        categoryName: CategoryName.OTHER_EXPENSES,
+        fromAccountId: sourceAccountId,
+        toAccountId: accountId,
+        categoryName: CategoryName.TRANSFER,
         amount: new Prisma.Decimal(amountToPay),
         description: description || `Pagamento de fatura - ${month}`,
         date: new Date(),

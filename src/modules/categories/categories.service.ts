@@ -152,7 +152,7 @@ export async function deleteCategory(categoryId: string, householdId: string) {
  */
 export async function getCategoryStats(target: CategoryStatsTarget) {
   const aggregate = await prisma.transaction.aggregate({
-    where: { householdId: target.householdId, categoryName: target.categoryName },
+    where: { householdId: target.householdId, categoryName: target.categoryName, NOT: { attachmentUrl: { startsWith: 'invoice_pay:' } } },
     _count: { _all: true },
     _sum: { amount: true },
     _avg: { amount: true },

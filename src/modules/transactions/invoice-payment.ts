@@ -10,3 +10,15 @@ export function assertInvoicePaymentAmount(amountToPay: number, invoiceRemaining
     throw new BadRequestError('Payment amount exceeds the remaining invoice total');
   }
 }
+
+/**
+ * Invoice payment marker (competência, grill-me 2026-12-09): card purchases
+ * count as expense on the purchase date, so paying the invoice is a transfer
+ * between bank account and card and never counts as income/expense in
+ * reports, budgets or stats. Legacy payments are EXPENSE rows carrying this
+ * marker; new payments are TRANSFER rows also carrying it. Either way the
+ * marker excludes the row from report aggregates.
+ */
+export function isInvoicePayment(t: { attachmentUrl?: string | null }): boolean {
+  return t.attachmentUrl?.startsWith('invoice_pay:') ?? false;
+}

@@ -49,6 +49,7 @@ export async function checkBudgetThresholds(
       householdId,
       categoryName,
       type: 'EXPENSE',
+      NOT: { attachmentUrl: { startsWith: 'invoice_pay:' } },
       date: {
         gte: monthStart,
         lte: monthEnd,
