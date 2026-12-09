@@ -1,7 +1,7 @@
 name: Nitivela backend validation
 on:
   push:
-    branches: [engineering/selfhost-baseline]
+    branches: [engineering/selfhost-baseline, claude/nitivela-sprint01]
     paths-ignore: ['docs/**']
   workflow_dispatch:
 permissions:
