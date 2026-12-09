@@ -23,6 +23,8 @@ jobs:
         run: |
           npm install --package-lock-only --ignore-scripts --no-fund --save-exact fastify@5 @fastify/cors@11 @fastify/helmet@13 @fastify/rate-limit@10 @fastify/swagger@9 @fastify/swagger-ui@6.1.5 @fastify/formbody@8 firebase-admin@14.6.0
           npm install --package-lock-only --ignore-scripts --no-fund --save-dev --save-exact eslint@10.16.0
+          npm pkg set 'overrides.@prisma/config.effect=>3.22.0 <4'
+          npm install --package-lock-only --ignore-scripts --no-fund
       - name: Inspect candidate audit
         run: npm audit --audit-level=high
         continue-on-error: true
