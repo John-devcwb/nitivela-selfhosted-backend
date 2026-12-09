@@ -44,3 +44,11 @@ test('correctly signed expired and wrong-audience tokens are rejected', () => {
     assert.throws(() => verifyLocalToken(body + '.' + signature));
   }
 });
+
+const { resolveIdentity } = await import('../src/shared/auth/identity.js');
+
+test('identity resolution never rebinds an existing email to a different uid', () => {
+  assert.equal(resolveIdentity({ firebaseUid: 'uid-a' }, { firebaseUid: 'uid-a' }), 'existing');
+  assert.equal(resolveIdentity(null, { firebaseUid: 'uid-a' }), 'conflict');
+  assert.equal(resolveIdentity(null, null), 'create');
+});
