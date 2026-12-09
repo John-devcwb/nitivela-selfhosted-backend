@@ -24,6 +24,7 @@ import { recurringTransactionRoutes } from './modules/recurring-transactions/ind
 import { feedbackRoutes } from './modules/feedback/index.js';
 import { notificationRoutes } from './modules/notifications/index.js';
 import { dashboardRoutes } from './modules/dashboard/index.js';
+import { debtRoutes } from './modules/debts/index.js';
 
 /**
  * Build the Fastify application
@@ -327,6 +328,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(feedbackRoutes, { prefix: '/feedback' });
   await app.register(notificationRoutes, { prefix: '/notifications' });
   await app.register(dashboardRoutes, { prefix: '/dashboard' });
+  await app.register(debtRoutes, { prefix: '/debts' });
 
   return app;
 }

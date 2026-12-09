@@ -79,6 +79,7 @@ model Household {
   budgets               Budget[]
   savingsGoals          SavingsGoal[]
   recurringTransactions RecurringTransaction[]
+  debts                 Debt[]
 
   @@map("households")
 }
@@ -320,6 +321,7 @@ model Transaction {
   relatedAccount       Account?              @relation("TransactionRelatedAccount", fields: [relatedEntityId], references: [id], onDelete: SetNull)
   recurringTransaction RecurringTransaction? @relation(fields: [recurringTransactionId], references: [id], onDelete: SetNull)
   splits                TransactionSplit[]    // Divisões da transação entre membros
+  debtSettlements       DebtSettlement[]      // REC-015 manual conciliation links
 
   // Indexes for common queries
   @@index([householdId])
@@ -533,4 +535,63 @@ model Notification {
   @@index([type])
   @@index([createdAt])
   @@map("notifications")
+}
+
+// ============================================================================
+// DEBTS & REIMBURSEMENTS (REC-015, D08: separate module, manual conciliation)
+// A loan received is not income, a loan granted is not consumption and a
+// reimbursement is not income: settling records a DebtSettlement only and
+// never creates an income/expense transaction or changes balances silently.
+// ============================================================================
+
+enum DebtKind {
+  RECEIVABLE // owed to the household (reimbursement, loan granted)
+  PAYABLE // owed by the household (loan received)
+}
+
+enum DebtStatus {
+  OPEN
+  PARTIALLY_SETTLED
+  SETTLED
+  CANCELLED
+}
+
+model Debt {
+  id            String     @id @default(uuid()) @db.Uuid
+  householdId   String     @map("household_id") @db.Uuid
+  kind          DebtKind
+  counterparty  String     @db.VarChar(100)
+  description   String?    @db.VarChar(255)
+  amount        Decimal    @db.Decimal(15, 2)
+  settledAmount Decimal    @default(0) @map("settled_amount") @db.Decimal(15, 2)
+  status        DebtStatus @default(OPEN)
+  dueDate       DateTime?  @map("due_date") @db.Date
+  notes         String?
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+
+  household   Household        @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  settlements DebtSettlement[]
+
+  @@index([householdId])
+  @@index([householdId, status])
+  @@index([householdId, kind])
+  @@map("debts")
+}
+
+model DebtSettlement {
+  id            String   @id @default(uuid()) @db.Uuid
+  debtId        String   @map("debt_id") @db.Uuid
+  amount        Decimal  @db.Decimal(15, 2)
+  date          DateTime @db.Date
+  transactionId String?  @map("transaction_id") @db.Uuid // manual conciliation link
+  notes         String?
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  debt        Debt         @relation(fields: [debtId], references: [id], onDelete: Cascade)
+  transaction Transaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+
+  @@index([debtId])
+  @@index([transactionId])
+  @@map("debt_settlements")
 }
