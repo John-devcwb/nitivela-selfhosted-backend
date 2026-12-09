@@ -3,6 +3,7 @@ import type { HouseholdRole, Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../db/prisma.js';
 import { ForbiddenError, NotFoundError, InsufficientRoleError } from '../errors/index.js';
 import { getAuthUser } from './auth.middleware.js';
+import { resolveIdentity } from '../auth/identity.js';
 import * as householdsService from '../../modules/households/households.service.js';
 
 /**
@@ -50,23 +51,18 @@ export async function getUserByFirebaseUid(firebaseUid: string, email: string) {
     where: { firebaseUid },
   });
 
-  if (user) {
-    return user;
+  const existingUserByEmail = user
+    ? null
+    : await prisma.user.findUnique({
+        where: { email: trimmedEmail },
+      });
+
+  // Never rebind an existing email to a different uid: an unverified
+  // identity claiming someone else's email must not take over the account.
+  if (resolveIdentity(user, existingUserByEmail) === 'conflict') {
+    throw new ForbiddenError();
   }
-
-  // If not found by firebaseUid, check if user exists with same email
-  // This can happen if Firebase UID changed or there's data inconsistency
-  const existingUserByEmail = await prisma.user.findUnique({
-    where: { email: trimmedEmail },
-  });
-
-  if (existingUserByEmail) {
-    // Update the existing user's firebaseUid to match current Firebase auth
-    // This handles cases where Firebase UID changed or was updated
-    user = await prisma.user.update({
-      where: { id: existingUserByEmail.id },
-      data: { firebaseUid },
-    });
+  if (user) {
     return user;
   }
 
