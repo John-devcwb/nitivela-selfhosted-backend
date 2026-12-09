@@ -22,7 +22,7 @@ export class AppError extends Error {
     Error.captureStackTrace(this, this.constructor);
 
     // Set the prototype explicitly for proper instanceof checks
-    Object.setPrototypeOf(this, AppError.prototype);
+    Object.setPrototypeOf(this, new.target.prototype);
   }
 }
 

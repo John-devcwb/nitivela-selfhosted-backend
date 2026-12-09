@@ -1,6 +1,7 @@
 import { prisma } from '../../shared/db/prisma.js';
 import { NotFoundError, ConflictError, CategoryInUseError } from '../../shared/errors/index.js';
 import { toCustomCategoryName } from '../../shared/utils/categoryHelpers.js';
+import { buildCategoryStats, type CategoryStatsTarget } from './stats.js';
 import type {
   CreateCategoryInput,
   UpdateCategoryInput,
@@ -141,5 +142,27 @@ export async function deleteCategory(categoryId: string, householdId: string) {
 
   await prisma.category.delete({
     where: { id: categoryId },
+  });
+}
+
+/**
+ * Aggregate transaction stats for one category inside one household.
+ * The household scope is resolved and authorized by the caller
+ * (resolveCategoryStatsTarget); the query itself is always household-scoped.
+ */
+export async function getCategoryStats(target: CategoryStatsTarget) {
+  const aggregate = await prisma.transaction.aggregate({
+    where: { householdId: target.householdId, categoryName: target.categoryName },
+    _count: { _all: true },
+    _sum: { amount: true },
+    _avg: { amount: true },
+    _max: { date: true },
+  });
+
+  return buildCategoryStats({
+    count: aggregate._count._all,
+    total: aggregate._sum.amount?.toNumber() ?? null,
+    average: aggregate._avg.amount?.toNumber() ?? null,
+    lastUsed: aggregate._max.date,
   });
 }

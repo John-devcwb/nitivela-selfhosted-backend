@@ -51,3 +51,12 @@ export const listCategoriesQuerySchema = z.object({
   type: categoryTypeEnum.optional(),
 });
 export type ListCategoriesQuery = z.infer<typeof listCategoriesQuerySchema>;
+
+/**
+ * Category stats: householdId optional (system categories default to the
+ * personal household; custom categories resolve to their own household)
+ */
+export const categoryStatsQuerySchema = z.object({
+  householdId: z.string().uuid().optional(),
+});
+export type CategoryStatsQuery = z.infer<typeof categoryStatsQuerySchema>;

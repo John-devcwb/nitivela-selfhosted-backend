@@ -5,6 +5,7 @@ import {
   requireEditor,
   ensurePersonalHousehold,
   getUserByFirebaseUid,
+  getUserHouseholds,
 } from '../../shared/middleware/authorization.middleware.js';
 import {
   CategoryName,
@@ -20,8 +21,10 @@ import {
   updateCategorySchema,
   categoryIdParamSchema,
   listCategoriesQuerySchema,
+  categoryStatsQuerySchema,
 } from './categories.schema.js';
 import * as categoriesService from './categories.service.js';
+import { resolveCategoryStatsTarget } from './stats.js';
 
 export async function categoryRoutes(app: FastifyInstance) {
   app.addHook('preHandler', authMiddleware());
@@ -155,6 +158,68 @@ export async function categoryRoutes(app: FastifyInstance) {
         isSystem: false,
       },
     });
+  });
+
+
+  /**
+   * GET /categories/:id/stats
+   * Transaction stats for a system (enum) or custom (uuid) category, scoped
+   * to a household the user belongs to. Unknown and cross-household
+   * categories return the same 404 (no IDOR probing).
+   */
+  app.get<{ Params: { id: string } }>('/:id/stats', {
+    schema: {
+      description: 'Get category transaction statistics',
+      tags: ['Categories'],
+      security: [{ bearerAuth: [] }],
+      params: { type: 'object', required: ['id'], properties: { id: { type: 'string', maxLength: 64 } } },
+      querystring: {
+        type: 'object',
+        properties: { householdId: { type: 'string', format: 'uuid' } },
+      },
+      response: {
+        200: {
+          type: 'object',
+          properties: {
+            success: { type: 'boolean' },
+            data: {
+              type: 'object',
+              properties: {
+                transactionCount: { type: 'number' },
+                totalAmount: { type: 'number' },
+                averageAmount: { type: 'number' },
+                lastUsed: { type: 'string', format: 'date-time' },
+              },
+            },
+          },
+        },
+      },
+    },
+  }, async (request, reply) => {
+    const { id } = request.params;
+    const query = categoryStatsQuerySchema.parse(request.query);
+    const authUser = getAuthUser(request);
+    const user = await getUserByFirebaseUid(authUser.uid, authUser.email);
+
+    const isSystem = Object.values(CategoryName).includes(id as CategoryName);
+    const personalHouseholdId =
+      isSystem && !query.householdId ? await ensurePersonalHousehold(request) : undefined;
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+    const custom = !isSystem && isUuid ? await categoriesService.findCategoryById(id) : null;
+    const memberHouseholdIds = (await getUserHouseholds(user.id)).map((h: { id: string }) => h.id);
+    if (personalHouseholdId && !memberHouseholdIds.includes(personalHouseholdId)) {
+      memberHouseholdIds.push(personalHouseholdId);
+    }
+
+    const target = resolveCategoryStatsTarget({
+      id,
+      requestedHouseholdId: query.householdId,
+      personalHouseholdId,
+      customCategoryHouseholdId: custom?.householdId ?? null,
+      memberHouseholdIds,
+    });
+    const stats = await categoriesService.getCategoryStats(target);
+    return reply.send({ success: true, data: stats });
   });
 
   /**
