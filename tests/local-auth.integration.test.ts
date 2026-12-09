@@ -86,6 +86,89 @@ test('local identities and account permissions work against PostgreSQL', async (
   });
   assert.equal(otherHousehold.statusCode, 403);
 
+  const date = '2026-12-01';
+  const resources = [
+    {
+      path: '/transactions',
+      create: { type: 'EXPENSE', accountId, categoryName: 'GROCERIES', amount: -25, date },
+      update: { amount: -75 },
+      field: 'amount',
+      value: -25,
+    },
+    {
+      path: '/budgets',
+      create: { categoryName: 'GROCERIES', monthlyLimit: 400, month: date, type: 'EXPENSE' },
+      update: { monthlyLimit: 900 },
+      field: 'monthlyLimit',
+      value: 400,
+    },
+    {
+      path: '/savings-goals',
+      create: { name: 'Integration savings goal', targetAmount: 800, currentAmount: 80 },
+      update: { targetAmount: 900 },
+      field: 'targetAmount',
+      value: 800,
+    },
+  ];
+
+  for (const resource of resources) {
+    const { path, create, update, field, value } = resource;
+    await context.test(`${path} only exposes financial records to their household`, async () => {
+      const created = await app.inject({
+        method: 'POST', url: path, headers: firstHeaders, payload: create,
+      });
+      assert.equal(created.statusCode, 201);
+      const recordId = created.json().data.id;
+      assert.ok(recordId);
+      const recordUrl = `${path}/${recordId}`;
+
+      const ownList = await app.inject({ url: path, headers: firstHeaders });
+      assert.equal(ownList.statusCode, 200);
+      assert.deepEqual(ownList.json().data.map((row: { id: string }) => row.id), [recordId]);
+
+      const otherList = await app.inject({ url: path, headers: secondHeaders });
+      assert.equal(otherList.statusCode, 200);
+      assert.deepEqual(otherList.json().data, []);
+      const otherHouseholdList = await app.inject({
+        url: `${path}?householdId=${firstUser.households[0].id}`, headers: secondHeaders,
+      });
+      assert.equal(otherHouseholdList.statusCode, 403);
+
+      const otherRead = await app.inject({ url: recordUrl, headers: secondHeaders });
+      assert.equal(otherRead.statusCode, 403);
+      const otherUpdate = await app.inject({
+        method: 'PATCH', url: recordUrl, headers: secondHeaders, payload: update,
+      });
+      assert.equal(otherUpdate.statusCode, 403);
+      const otherDelete = await app.inject({
+        method: 'DELETE', url: recordUrl, headers: secondHeaders,
+      });
+      assert.equal(otherDelete.statusCode, 403);
+
+      const ownRead = await app.inject({ url: recordUrl, headers: firstHeaders });
+      assert.equal(ownRead.statusCode, 200);
+      assert.equal(Number(ownRead.json().data[field]), value);
+    });
+  }
+
+  await context.test('budget summaries include only the active household totals', async () => {
+    const url = '/budgets/summary';
+    const ownSummary = await app.inject({ url, headers: firstHeaders });
+    assert.equal(ownSummary.statusCode, 200);
+    const { budgets, totalLimit, totalSpending } = ownSummary.json().data;
+    assert.equal(budgets.length, 1);
+    assert.equal(totalLimit, 400);
+    assert.equal(totalSpending, 25);
+
+    const otherSummary = await app.inject({ url, headers: secondHeaders });
+    assert.equal(otherSummary.statusCode, 200);
+    assert.deepEqual(otherSummary.json().data, { budgets: [], totalLimit: 0, totalSpending: 0 });
+    const otherHouseholdSummary = await app.inject({
+      url: `${url}?householdId=${firstUser.households[0].id}`, headers: secondHeaders,
+    });
+    assert.equal(otherHouseholdSummary.statusCode, 403);
+  });
+
   const unauthenticated = await app.inject('/auth/me');
   assert.equal(unauthenticated.statusCode, 401);
   const issuedAt = Date.now() - 9 * 60 * 60 * 1000;
