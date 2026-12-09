@@ -99,3 +99,10 @@ GitHub Actions [48384282489](https://github.com/John-devcwb/nitivela-selfhosted-
 - Etapa seguinte permanece sendo cobertura de isolamento dos demais recursos e homologação controlada. A prova de navegador não integra o workflow.
 
 [CI frontend 48388761635](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48388761635), job 148606396676, aprovou auditoria, instalação, build, 11 testes e TypeScript.
+
+## 2026-12-09 — Isolamento financeiro e reinício da configuração inicial
+- Backend 2f83221853fa0b481e7d5db3bc8593cdccb1d41e. Integração com dois usuários locais comprovou isolamento em transações, orçamentos e metas de economia. As listas pessoais ficaram vazias para o segundo usuário. Consulta ao domicílio alheio, leitura, alteração e exclusão de registros alheios retornaram 403. Valores originais foram conferidos pelo titular após as tentativas. O resumo exibiu limite 400 e gasto 25 ao titular, e totais zero ao segundo usuário na própria sessão.
+- O primeiro teste revelou que as respostas 201 de orçamento e meta devolviam objeto vazio, embora a gravação ocorresse. Os schemas agora preservam os dados da criação e do resumo de orçamento. Após a alteração passaram os quatro subtestes e o teste principal.
+- Frontend b90afb3801315c9dff96e75a808eb88c53d6ec2b. A tela Configurações passou a reconhecer usuários locais ao mudar o país ou reiniciar o onboarding. No Chromium, com PostgreSQL descartável, o país mudou para Equador e o reinício retornou à primeira etapa. A API confirmou o estado reiniciado e a presença da conta existente. Ao avançar para país e moeda, USD permaneceu selecionado. O serviço local foi encerrado.
+
+Backend [CI 48389511690](https://github.com/John-devcwb/nitivela-selfhosted-backend/actions/runs/48389511690), job 148609117747, aprovado com PostgreSQL 17. Frontend [CI 48389727574](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48389727574), job 148609888385, aprovou auditoria, build, 11 testes e TypeScript.

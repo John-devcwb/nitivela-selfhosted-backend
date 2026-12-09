@@ -34,3 +34,8 @@ A prova no Chromium revelou guardas financeiros que dependiam do Firebase. A cor
 O primeiro acesso com identidade local passou a abrir a configuração inicial. Uma prova no Chromium concluiu as oito etapas e restaurou as escolhas após novo login.
 
 [CI frontend 48388761635](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48388761635), job 148606396676, aprovou auditoria, instalação, build, 11 testes e TypeScript.
+
+## 09/12/2026 — Isolamento financeiro e reinício
+Testes com dois usuários confirmaram isolamento de transações, orçamentos e metas e detectaram respostas vazias na criação. Após a correção, o CI passou. No navegador, a conta existente foi preservada ao reiniciar a configuração inicial.
+
+Backend [CI 48389511690](https://github.com/John-devcwb/nitivela-selfhosted-backend/actions/runs/48389511690), job 148609117747, aprovado com PostgreSQL 17. Frontend [CI 48389727574](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48389727574), job 148609888385, aprovou auditoria, build, 11 testes e TypeScript.

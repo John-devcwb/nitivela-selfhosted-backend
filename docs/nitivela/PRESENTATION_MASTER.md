@@ -40,3 +40,8 @@ Cadastro, login, carregamento de conta persistida, recarga, logout e isolamento 
 Usuário sintético concluiu as oito etapas no Chromium, criou a primeira conta e recuperou idioma, tema, moeda, nome e status de conclusão após fazer login novamente.
 
 [CI frontend 48388761635](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48388761635), job 148606396676, aprovou auditoria, instalação, build, 11 testes e TypeScript.
+
+## Marco de engenharia — ampliação do isolamento
+A suíte conferiu listas, leitura, alterações, exclusões e resumo de orçamento para dois usuários locais. No navegador, a mudança de país e o reinício da configuração inicial funcionaram com preservação dos dados existentes.
+
+Backend [CI 48389511690](https://github.com/John-devcwb/nitivela-selfhosted-backend/actions/runs/48389511690), job 148609117747, aprovado com PostgreSQL 17. Frontend [CI 48389727574](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48389727574), job 148609888385, aprovou auditoria, build, 11 testes e TypeScript.

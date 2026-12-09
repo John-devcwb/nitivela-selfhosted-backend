@@ -34,3 +34,8 @@ Um commit frontend (2ef1e105d799b0909ff662950e39e441b837dbca), 11 arquivos, 49 a
 Um commit frontend (de6d4d0d1c7bddd348e029d6484e983060ed0558), 5 arquivos, 48 adições e 45 remoções. Prova local com Chromium e PostgreSQL descartável, oito etapas, criação de conta e cinco campos de perfil conferidos após logout/login. Sem alteração de dependências.
 
 [CI frontend 48388761635](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48388761635), job 148606396676, aprovou auditoria, instalação, build, 11 testes e TypeScript.
+
+## 2026-12-09 — Ampliação da prova de isolamento
+Um commit backend (2f83221853fa0b481e7d5db3bc8593cdccb1d41e), 3 arquivos, 86 adições e 3 remoções. Um commit frontend (b90afb3801315c9dff96e75a808eb88c53d6ec2b), concentrado em Configurações. O primeiro teste encontrou duas respostas de criação vazias. Quatro subtestes de integração foram adicionados e passaram com o cenário principal. A verificação de alteração de país e reinício foi executada localmente no Chromium.
+
+Backend [CI 48389511690](https://github.com/John-devcwb/nitivela-selfhosted-backend/actions/runs/48389511690), job 148609117747, aprovado com PostgreSQL 17. Frontend [CI 48389727574](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48389727574), job 148609888385, aprovou auditoria, build, 11 testes e TypeScript.

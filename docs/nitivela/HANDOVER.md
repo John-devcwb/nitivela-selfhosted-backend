@@ -93,3 +93,8 @@ Frontend 2ef1e105d799b0909ff662950e39e441b837dbca, [CI aprovado](https://github.
 Frontend de6d4d0d1c7bddd348e029d6484e983060ed0558. O fluxo de oito etapas foi concluído com PostgreSQL descartável, incluindo criação da primeira conta. Idioma, tema, moeda, nome e conclusão persistiram após novo login. Próxima entrega: ampliar isolamento com duas identidades para transações, orçamentos e demais recursos prioritários e preparar a homologação. Reinício do onboarding ainda sem teste específico no navegador.
 
 [CI frontend 48388761635](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48388761635), job 148606396676, aprovou auditoria, instalação, build, 11 testes e TypeScript.
+
+## 2026-12-09 — Isolamento financeiro e reinício verificados
+Backend 2f83221853fa0b481e7d5db3bc8593cdccb1d41e: transações, orçamentos, resumo de orçamento e metas tiveram isolamento exercitado com duas contas locais no PostgreSQL descartável. Frontend b90afb3801315c9dff96e75a808eb88c53d6ec2b: mudança de país e reinício do onboarding em Configurações passaram no Chromium. A conta existente e a moeda foram preservadas. Restam cobertura de isolamento dos recursos fora desse conjunto e homologação controlada. Revogação antecipada de sessão permanece pendente.
+
+Backend [CI 48389511690](https://github.com/John-devcwb/nitivela-selfhosted-backend/actions/runs/48389511690), job 148609117747, aprovado com PostgreSQL 17. Frontend [CI 48389727574](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48389727574), job 148609888385, aprovou auditoria, build, 11 testes e TypeScript.
