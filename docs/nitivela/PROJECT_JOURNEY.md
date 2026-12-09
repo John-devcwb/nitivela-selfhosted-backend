@@ -26,3 +26,6 @@ O frontend passou em auditoria, build, 11 testes e typecheck após a migração 
 O teste com PostgreSQL expôs uma incompatibilidade de versões do Prisma que passava na compilação. Após alinhar as dependências, cadastro e login locais, expiração e isolamento de contas passaram com dois usuários fictícios.
 
 GitHub Actions [48384282489](https://github.com/John-devcwb/nitivela-selfhosted-backend/actions/runs/48384282489), job 148590379445, confirmou auditoria, instalação limpa, build, testes de autenticação, migrações e teste de integração no serviço PostgreSQL 17 descartável.
+
+## 09/12/2026 — Sessão local no navegador
+A prova no Chromium revelou guardas financeiros que dependiam do Firebase. A correção habilitou o modo local e o teste confirmou conta persistida, logout e isolamento entre duas sessões consecutivas.

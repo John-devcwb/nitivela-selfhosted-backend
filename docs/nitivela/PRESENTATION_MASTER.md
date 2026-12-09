@@ -32,3 +32,6 @@ A auditoria local caiu de 18 alertas para zero. O CI Node 22 confirmou o gate de
 A primeira execução real detectou divergência do Prisma entre geração e runtime. Após corrigir o lockfile, a prova validou 20 migrações, cadastro, login, identidade, expiração e isolamento de contas com dois usuários sintéticos. A homologação no navegador permanece pendente.
 
 GitHub Actions [48384282489](https://github.com/John-devcwb/nitivela-selfhosted-backend/actions/runs/48384282489), job 148590379445, confirmou auditoria, instalação limpa, build, testes de autenticação, migrações e teste de integração no serviço PostgreSQL 17 descartável.
+
+## Marco de engenharia — autenticação local no navegador
+Cadastro, login, carregamento de conta persistida, recarga, logout e isolamento de conta passaram com dois usuários sintéticos no mesmo navegador. O frontend manteve o CI verde. A prova usou PostgreSQL descartável e API na mesma origem.

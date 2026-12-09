@@ -26,3 +26,6 @@ Um commit técnico (05620a53420a228f252d718532a6cec6b5e0f412), 23 arquivos, 1.01
 Um commit técnico (4e731ca808f15015269e6992dff87dae1e499f1e), 5 arquivos, 146 adições e 30 remoções. Primeira tentativa de readiness expôs incompatibilidade do Prisma em runtime. A preparação aplicou 20 migrações em banco local novo. Após a correção, 16 requisições HTTP internas exercitaram o fluxo com dois usuários sintéticos. Auditoria npm local sem alertas. O teste da suíte com PostgreSQL passou e encerrou o serviço local. Sem evidência visual aplicável a esta etapa.
 
 GitHub Actions [48384282489](https://github.com/John-devcwb/nitivela-selfhosted-backend/actions/runs/48384282489), job 148590379445, confirmou auditoria, instalação limpa, build, testes de autenticação, migrações e teste de integração no serviço PostgreSQL 17 descartável.
+
+## 2026-12-09 — Navegador e identidade local
+Um commit frontend (2ef1e105d799b0909ff662950e39e441b837dbca), 11 arquivos, 49 adições e 73 remoções. O CI 48387558879 aprovou 11 testes e os gates de build, TypeScript e dependências. A prova local usou duas identidades sintéticas no mesmo navegador. Entraves observados: Chromium de sistema incompleto, socket Unix proibido, e CSP bloqueando a API em outra origem. Prova com Chromium temporário, PostgreSQL em loopback e proxy de mesma origem.
