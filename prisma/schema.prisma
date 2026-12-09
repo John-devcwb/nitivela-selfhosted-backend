@@ -42,6 +42,8 @@ model User {
   // Relations
   householdMembers         HouseholdMember[]
   householdInvitesSent     HouseholdInvite[] @relation("Inviter")
+  householdJoinCodesCreated HouseholdJoinCode[] @relation("JoinCodeCreator")
+  householdJoinCodesUsed    HouseholdJoinCode[] @relation("JoinCodeUser")
   householdInvitesReceived HouseholdInvite[] @relation("Invitee")
   referralsAsReferrer      Referral[]        @relation("Referrer")
   referralsAsReferred      Referral?         @relation("Referred")
@@ -70,6 +72,7 @@ model Household {
   // Relations
   members               HouseholdMember[]
   invites               HouseholdInvite[]
+  joinCodes             HouseholdJoinCode[]
   accounts              Account[]
   categories            Category[]
   transactions          Transaction[]
@@ -133,6 +136,29 @@ model HouseholdInvite {
   @@index([householdId])
   @@index([status])
   @@map("household_invites")
+}
+
+model HouseholdJoinCode {
+  id          String        @id @default(uuid()) @db.Uuid
+  householdId String        @map("household_id") @db.Uuid
+  createdById String        @map("created_by_id") @db.Uuid
+  // SHA-256 hex of the code; the plaintext is never stored.
+  codeHash    String        @unique @map("code_hash") @db.VarChar(64)
+  role        HouseholdRole @default(VIEWER)
+  expiresAt   DateTime      @map("expires_at")
+  usedAt      DateTime?     @map("used_at")
+  usedById    String?       @map("used_by_id") @db.Uuid
+  revokedAt   DateTime?     @map("revoked_at")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  createdBy User      @relation("JoinCodeCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  usedBy    User?     @relation("JoinCodeUser", fields: [usedById], references: [id], onDelete: SetNull)
+
+  @@index([householdId])
+  @@index([expiresAt])
+  @@map("household_join_codes")
 }
 
 // ============================================================================

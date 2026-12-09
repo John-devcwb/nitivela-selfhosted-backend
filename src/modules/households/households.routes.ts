@@ -15,8 +15,12 @@ import {
   updateSharedAccountIdsSchema,
   householdIdParamSchema,
   memberIdParamSchema,
+  createJoinCodeSchema,
+  joinCodeIdParamSchema,
 } from './households.schema.js';
 import * as householdsService from './households.service.js';
+import * as joinCodesService from './join-codes.service.js';
+import { JOIN_CODE_RATE_LIMITS } from './join-codes.js';
 
 export async function householdRoutes(app: FastifyInstance) {
   // All routes require authentication
@@ -661,6 +665,88 @@ export async function householdRoutes(app: FastifyInstance) {
         success: true,
         message: 'Ownership transferred successfully',
       });
+    }
+  );
+
+
+  // ============================================================================
+  // JOIN CODES (single-use, hashed at rest, owner-managed; see join-codes.ts)
+  // ============================================================================
+
+  /** GET /households/:householdId/join-codes/active (OWNER only, code never returned) */
+  app.get<{ Params: { householdId: string } }>(
+    '/:householdId/join-codes/active',
+    { schema: { description: 'Active join code metadata (OWNER only)', tags: ['Households'], security: [{ bearerAuth: [] }] } },
+    async (request, reply) => {
+      const { householdId } = householdIdParamSchema.parse(request.params);
+      await requireOwner(request, householdId);
+      const data = await joinCodesService.getActiveJoinCode(householdId);
+      return reply.send({ success: true, data });
+    }
+  );
+
+  /** POST /households/:householdId/join-codes (OWNER only; plaintext shown once) */
+  app.post<{ Params: { householdId: string } }>(
+    '/:householdId/join-codes',
+    {
+      config: { rateLimit: JOIN_CODE_RATE_LIMITS.create },
+      schema: {
+        description: 'Create a single-use join code (OWNER only)',
+        tags: ['Households'],
+        security: [{ bearerAuth: [] }],
+        body: { type: 'object', properties: { role: { type: 'string', enum: ['EDITOR', 'VIEWER'] } } },
+      },
+    },
+    async (request, reply) => {
+      const { householdId } = householdIdParamSchema.parse(request.params);
+      await requireOwner(request, householdId);
+      const authUser = getAuthUser(request);
+      const user = await getUserByFirebaseUid(authUser.uid, authUser.email);
+      const { role } = createJoinCodeSchema.parse(request.body ?? {});
+      const data = await joinCodesService.createJoinCode(householdId, user.id, role);
+      return reply.status(201).send({ success: true, data });
+    }
+  );
+
+  /** DELETE /households/:householdId/join-codes/:joinCodeId (OWNER only) */
+  app.delete<{ Params: { householdId: string; joinCodeId: string } }>(
+    '/:householdId/join-codes/:joinCodeId',
+    { schema: { description: 'Revoke a join code (OWNER only)', tags: ['Households'], security: [{ bearerAuth: [] }] } },
+    async (request, reply) => {
+      const { householdId, joinCodeId } = joinCodeIdParamSchema.parse(request.params);
+      await requireOwner(request, householdId);
+      await joinCodesService.revokeJoinCode(householdId, joinCodeId);
+      return reply.send({ success: true });
+    }
+  );
+
+  /** GET /households/join/:code (preview; invalid/expired/used/revoked are identical) */
+  app.get<{ Params: { code: string } }>(
+    '/join/:code',
+    {
+      config: { rateLimit: JOIN_CODE_RATE_LIMITS.preview },
+      schema: { description: 'Preview a join code', tags: ['Households'], security: [{ bearerAuth: [] }] },
+    },
+    async (request, reply) => {
+      const authUser = getAuthUser(request);
+      const user = await getUserByFirebaseUid(authUser.uid, authUser.email);
+      const data = await joinCodesService.previewJoinCode(request.params.code, user.id);
+      return reply.send({ success: true, data });
+    }
+  );
+
+  /** POST /households/join/:code (redeem exactly once) */
+  app.post<{ Params: { code: string } }>(
+    '/join/:code',
+    {
+      config: { rateLimit: JOIN_CODE_RATE_LIMITS.redeem },
+      schema: { description: 'Redeem a join code', tags: ['Households'], security: [{ bearerAuth: [] }] },
+    },
+    async (request, reply) => {
+      const authUser = getAuthUser(request);
+      const user = await getUserByFirebaseUid(authUser.uid, authUser.email);
+      const data = await joinCodesService.redeemJoinCode(request.params.code, user.id);
+      return reply.send({ success: true, data });
     }
   );
 

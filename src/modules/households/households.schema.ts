@@ -92,3 +92,16 @@ export type UpdateSharedAccountIdsInput = z.infer<typeof updateSharedAccountIdsS
 
 
 
+
+/**
+ * Create join code request (role granted to whoever redeems it)
+ */
+export const createJoinCodeSchema = z.object({
+  role: z.enum(['EDITOR', 'VIEWER']).default('VIEWER'),
+});
+export type CreateJoinCodeInput = z.infer<typeof createJoinCodeSchema>;
+
+export const joinCodeIdParamSchema = z.object({
+  householdId: z.string().uuid(),
+  joinCodeId: z.string().uuid(),
+});
