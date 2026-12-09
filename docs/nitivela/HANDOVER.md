@@ -57,3 +57,6 @@ Para apresentação final: registrar problema, alternativas, decisão, tecnologi
 
 ## 9. Comando de retomada
 Leia HANDOVER.md, PROJECT_SPEC.md e SPRINT_01.md na branch engineering/selfhost-baseline do backend. Reconcilie HEAD e CI dos dois repositórios e execute a próxima atividade da seção 6. Preserve D01–D17, main e orçamento zero. Assuma engenharia autonomamente dentro das ferramentas disponíveis. Registre evidências e solicite John somente nos casos da seção 2.
+
+## 10. Memória institucional complementar
+Criados e conferidos em 2026-12-09: [DECISION_LOG.md](DECISION_LOG.md), [MARKET_RESEARCH.md](MARKET_RESEARCH.md), [BRAND_BOOK.md](BRAND_BOOK.md), [LESSONS_LEARNED.md](LESSONS_LEARNED.md), [PROJECT_JOURNEY.md](PROJECT_JOURNEY.md), [PRESENTATION_MASTER.md](PRESENTATION_MASTER.md). Consultar conforme atividade e atualizar após marcos. São sínteses retrospectivas, não transcrição integral da conversa. PROJECT_SPEC permanece autoridade normativa; pesquisas incompletas e conceitos visuais não definitivos estão explicitados. Não substituir evidências por narrativa.
