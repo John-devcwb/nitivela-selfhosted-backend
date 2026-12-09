@@ -50,3 +50,8 @@ Frontend SHA 71ff817600e4b4df0f8590b3b139085363d45e5f; run 48325698300 (nº 51),
 
 ## 2026-12-09 — Security Gate bloqueado
 Backend CI 10, run 48331440195, SHA 40b80cbf6c2d1314624038e94395da25d108cb7b: npm audit --audit-level=high falhou; 52 vulnerabilidades (5 críticas, 27 altas, 19 moderadas, 1 baixa). Instalação/build/testes não executados neste run. Não é evidência de comprometimento. P0: remediar dependências diretas/transitivas com lockfile regenerado e revisão de compatibilidade; não usar audit fix --force indiscriminadamente. Manter gate bloqueante. Evidência https://github.com/John-devcwb/nitivela-selfhosted-backend/actions/runs/48331440195 . Sem deploy.
+
+## 2026-12-09 — Continuação da remediação
+- Backend: a simulação Fastify 5, Firebase Admin e ESLint no run 48337285652 apontou quatro alertas altos, nas cadeias Effect / Prisma e Zod. O candidato permaneceu fora do manifesto e lockfile da aplicação. Commit dd60b746faafe6bcf50a141e4cbd92b3a4847ea4 testa um override limitado ao Effect usado por @prisma/config, com resolução sem scripts. Compatibilidade e resultado do novo run ainda pendentes nesta revisão.
+- Frontend: run 48333303002 bloqueado com 12 alertas altos e 6 moderados. npm ci e testes foram pulados. O typecheck executou sem dependências e acusou falta do compilador. Commit 05b3a8a212b541a523435e6f948d1299169bf488 condiciona o passo à instalação bem-sucedida e mantém o gate bloqueante.
+- Prioridade pendente: validar o override e a migração de Zod com os consumidores de schemas e Swagger, depois repetir build e testes. Sem homologação ou deploy.
