@@ -39,3 +39,8 @@ O primeiro acesso com identidade local passou a abrir a configuração inicial. 
 Testes com dois usuários confirmaram isolamento de transações, orçamentos e metas e detectaram respostas vazias na criação. Após a correção, o CI passou. No navegador, a conta existente foi preservada ao reiniciar a configuração inicial.
 
 Backend [CI 48389511690](https://github.com/John-devcwb/nitivela-selfhosted-backend/actions/runs/48389511690), job 148609117747, aprovado com PostgreSQL 17. Frontend [CI 48389727574](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48389727574), job 148609888385, aprovou auditoria, build, 11 testes e TypeScript.
+
+## 09/12/2026 — Logout revoga a sessão local no servidor
+O token do navegador que fez logout deixou de autorizar a API. Outra sessão do mesmo usuário permaneceu válida. A interface permitiu repetir o logout diante de indisponibilidade simulada.
+
+[CI backend 48391742691](https://github.com/John-devcwb/nitivela-selfhosted-backend/actions/runs/48391742691), job 148617170005, aprovou migrações, build, auditoria e testes com PostgreSQL 17. [CI frontend 48391772805](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48391772805), job 148617276825, aprovou auditoria, build, TypeScript e 11 testes.

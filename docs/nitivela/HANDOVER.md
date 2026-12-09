@@ -98,3 +98,8 @@ Frontend de6d4d0d1c7bddd348e029d6484e983060ed0558. O fluxo de oito etapas foi co
 Backend 2f83221853fa0b481e7d5db3bc8593cdccb1d41e: transações, orçamentos, resumo de orçamento e metas tiveram isolamento exercitado com duas contas locais no PostgreSQL descartável. Frontend b90afb3801315c9dff96e75a808eb88c53d6ec2b: mudança de país e reinício do onboarding em Configurações passaram no Chromium. A conta existente e a moeda foram preservadas. Restam cobertura de isolamento dos recursos fora desse conjunto e homologação controlada. Revogação antecipada de sessão permanece pendente.
 
 Backend [CI 48389511690](https://github.com/John-devcwb/nitivela-selfhosted-backend/actions/runs/48389511690), job 148609117747, aprovado com PostgreSQL 17. Frontend [CI 48389727574](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48389727574), job 148609888385, aprovou auditoria, build, 11 testes e TypeScript.
+
+## 2026-12-09 — Revogação local implementada
+Backend 35cf69f9b2d8a3b3a2dafb56a990bab84fe00d21 e frontend 5abdc49882272aaf9cd83e76f792296a1f2d40fb. O logout local revoga somente a sessão que o iniciou. Aplicar a migração do backend antes de ativar a versão do frontend que faz logout via API. Sessões locais anteriores à migração deverão autenticar novamente. Próxima etapa: ampliar cobertura de isolamento aos recursos fora das provas atuais e preparar homologação controlada.
+
+[CI backend 48391742691](https://github.com/John-devcwb/nitivela-selfhosted-backend/actions/runs/48391742691), job 148617170005, aprovou migrações, build, auditoria e testes com PostgreSQL 17. [CI frontend 48391772805](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48391772805), job 148617276825, aprovou auditoria, build, TypeScript e 11 testes.

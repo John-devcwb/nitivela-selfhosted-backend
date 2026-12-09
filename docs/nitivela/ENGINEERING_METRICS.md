@@ -39,3 +39,8 @@ Um commit frontend (de6d4d0d1c7bddd348e029d6484e983060ed0558), 5 arquivos, 48 ad
 Um commit backend (2f83221853fa0b481e7d5db3bc8593cdccb1d41e), 3 arquivos, 86 adições e 3 remoções. Um commit frontend (b90afb3801315c9dff96e75a808eb88c53d6ec2b), concentrado em Configurações. O primeiro teste encontrou duas respostas de criação vazias. Quatro subtestes de integração foram adicionados e passaram com o cenário principal. A verificação de alteração de país e reinício foi executada localmente no Chromium.
 
 Backend [CI 48389511690](https://github.com/John-devcwb/nitivela-selfhosted-backend/actions/runs/48389511690), job 148609117747, aprovado com PostgreSQL 17. Frontend [CI 48389727574](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48389727574), job 148609888385, aprovou auditoria, build, 11 testes e TypeScript.
+
+## 2026-12-09 — Revogação local
+Um commit backend em 7 arquivos, 81 adições e 15 remoções. Um commit frontend em 3 arquivos, 23 adições e 4 remoções. Uma migração aditiva. Seis testes/subtestes de integração passaram localmente. Prova Chromium verificou nova tentativa após 503 e rejeição do token após 204. Sem dependências adicionadas.
+
+[CI backend 48391742691](https://github.com/John-devcwb/nitivela-selfhosted-backend/actions/runs/48391742691), job 148617170005, aprovou migrações, build, auditoria e testes com PostgreSQL 17. [CI frontend 48391772805](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48391772805), job 148617276825, aprovou auditoria, build, TypeScript e 11 testes.

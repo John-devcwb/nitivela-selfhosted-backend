@@ -45,3 +45,8 @@ Usuário sintético concluiu as oito etapas no Chromium, criou a primeira conta 
 A suíte conferiu listas, leitura, alterações, exclusões e resumo de orçamento para dois usuários locais. No navegador, a mudança de país e o reinício da configuração inicial funcionaram com preservação dos dados existentes.
 
 Backend [CI 48389511690](https://github.com/John-devcwb/nitivela-selfhosted-backend/actions/runs/48389511690), job 148609117747, aprovado com PostgreSQL 17. Frontend [CI 48389727574](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48389727574), job 148609888385, aprovou auditoria, build, 11 testes e TypeScript.
+
+## Marco de engenharia — revogação seletiva
+Logout local confirmou a revogação no banco. A prova no PostgreSQL verificou que outra sessão permanecia válida e a prova no Chromium verificou nova tentativa após erro 503.
+
+[CI backend 48391742691](https://github.com/John-devcwb/nitivela-selfhosted-backend/actions/runs/48391742691), job 148617170005, aprovou migrações, build, auditoria e testes com PostgreSQL 17. [CI frontend 48391772805](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48391772805), job 148617276825, aprovou auditoria, build, TypeScript e 11 testes.
