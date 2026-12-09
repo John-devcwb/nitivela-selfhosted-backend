@@ -383,10 +383,10 @@ export async function transactionRoutes(app: FastifyInstance) {
    */
   app.post('/import/preview', {
     schema: {
-      description: 'Preview CSV import (REC-011)',
+      description: 'Preview invoice/file import (REC-011)',
       tags: ['Transactions'],
       security: [{ bearerAuth: [] }],
-      body: { type: 'object', properties: { accountId: { type: 'string' }, csv: { type: 'string' } } },
+      body: { type: 'object', properties: { accountId: { type: 'string' }, format: { type: 'string' }, content: { type: 'string' }, csv: { type: 'string' }, includeLines: { type: 'array', items: { type: 'number' } }, excludeLines: { type: 'array', items: { type: 'number' } } } },
       response: { 200: { type: 'object', properties: {
         success: { type: 'boolean' }, data: { type: 'object', additionalProperties: true } } } },
     },
@@ -394,7 +394,7 @@ export async function transactionRoutes(app: FastifyInstance) {
     const input = importCsvSchema.parse(request.body);
     const householdId = input.householdId || await ensurePersonalHousehold(request);
     await requireEditor(request, householdId);
-    const result = await importService.previewCsvImport({ ...input, householdId });
+    const result = await importService.previewImport({ ...input, householdId });
     return reply.send({ success: true, data: result });
   });
 
@@ -404,10 +404,10 @@ export async function transactionRoutes(app: FastifyInstance) {
    */
   app.post('/import/confirm', {
     schema: {
-      description: 'Confirm CSV import (REC-011/012)',
+      description: 'Confirm invoice/file import (REC-011/012)',
       tags: ['Transactions'],
       security: [{ bearerAuth: [] }],
-      body: { type: 'object', properties: { accountId: { type: 'string' }, csv: { type: 'string' } } },
+      body: { type: 'object', properties: { accountId: { type: 'string' }, format: { type: 'string' }, content: { type: 'string' }, csv: { type: 'string' }, includeLines: { type: 'array', items: { type: 'number' } }, excludeLines: { type: 'array', items: { type: 'number' } } } },
       response: { 201: { type: 'object', properties: {
         success: { type: 'boolean' }, data: { type: 'object', additionalProperties: true } } } },
     },
@@ -415,7 +415,7 @@ export async function transactionRoutes(app: FastifyInstance) {
     const input = importCsvSchema.parse(request.body);
     const householdId = input.householdId || await ensurePersonalHousehold(request);
     await requireEditor(request, householdId);
-    const result = await importService.confirmCsvImport({ ...input, householdId });
+    const result = await importService.confirmImport({ ...input, householdId });
     return reply.status(201).send({ success: true, data: result });
   });
 

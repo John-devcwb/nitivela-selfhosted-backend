@@ -340,6 +340,15 @@ export type HeatmapQuery = z.infer<typeof heatmapQuerySchema>;
 export const importCsvSchema = z.object({
   householdId: z.string().uuid().optional(),
   accountId: z.string().uuid(),
-  csv: z.string().min(1).max(1_000_000),
+  format: z
+    .enum(['csv', 'nubank-csv', 'nubank-ofx', 'nubank-pdf', 'santander-pdf'])
+    .optional(),
+  // Text content (csv/ofx) or base64 (pdf, bounded again in pdf-text.ts).
+  content: z.string().min(1).max(7_000_000).optional(),
+  csv: z.string().min(1).max(1_000_000).optional(),
+  includeLines: z.array(z.number().int().positive()).max(1000).optional(),
+  excludeLines: z.array(z.number().int().positive()).max(1000).optional(),
+}).refine((v) => Boolean(v.content ?? v.csv), {
+  message: 'content (or legacy csv) is required',
 });
 export type ImportCsvInput = z.infer<typeof importCsvSchema>;
