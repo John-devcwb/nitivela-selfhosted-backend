@@ -273,11 +273,15 @@ export async function buildApp(): Promise<FastifyInstance> {
 
   app.setErrorHandler(errorHandler);
 
-  // Protect Swagger endpoints (UI and JSON spec) with basic auth if configured
-  if (env.SWAGGER_USERNAME && env.SWAGGER_PASSWORD) {
+  // Swagger endpoints (UI and JSON spec): basic auth when configured,
+  // and never exposed unprotected in production.
+  if ((env.SWAGGER_USERNAME && env.SWAGGER_PASSWORD) || isProduction) {
     app.addHook('onRequest', async (request, reply) => {
-      // Protect all /docs/* routes
       if (request.url.startsWith('/docs')) {
+        if (!env.SWAGGER_USERNAME || !env.SWAGGER_PASSWORD) {
+          reply.code(404).send({ error: 'Not found' });
+          return;
+        }
         const auth = request.headers.authorization;
         
         if (!auth || !auth.startsWith('Basic ')) {

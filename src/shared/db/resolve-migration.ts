@@ -1,7 +1,16 @@
-import { exec } from 'child_process';
+import { exec, execFile } from 'child_process';
 import { promisify } from 'util';
 
 const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
+
+/** Migration names are identifiers, never shell input. */
+export function assertValidMigrationName(migrationName: string): string {
+  if (!/^[A-Za-z0-9_]+$/.test(migrationName)) {
+    throw new Error('Invalid migration name');
+  }
+  return migrationName;
+}
 
 /**
  * Resolve a failed migration by marking it as rolled back or applied
@@ -15,8 +24,13 @@ export async function resolveMigration(
   try {
     console.log(`🔄 Resolving migration "${migrationName}" as ${action}...`);
     
-    const command = `npx prisma migrate resolve --${action} ${migrationName}`;
-    const { stdout, stderr } = await execAsync(command);
+    if (action !== 'rolled-back' && action !== 'applied') {
+      throw new Error('Invalid migration action');
+    }
+    const { stdout, stderr } = await execFileAsync('npx', [
+      'prisma', 'migrate', 'resolve', `--${action}`,
+      assertValidMigrationName(migrationName),
+    ]);
     
     if (stdout) {
       console.log(stdout);
