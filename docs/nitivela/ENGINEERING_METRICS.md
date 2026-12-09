@@ -17,3 +17,6 @@ Auditorias npm das duas bases e do candidato backend consultaram o registro npm.
 
 ## 2026-12-09 — Evidência remota e simulação frontend
 Um commit técnico agrupado de backend (d7c8181ef31a34cdcfabf1de9ca4d20ccd1b20ef), com 23 arquivos, 1.349 adições e 1.950 remoções, incluindo lockfile, teste e documentação. CI 48351263028, job 148472172813, aprovado. A auditoria adicional do candidato frontend mediu 18 → 0 alertas, com 27 diagnósticos de tipos em validação local. A tentativa de push HTTPS direto foi rejeitada por ausência de credencial de escrita no shell. A publicação pela API do GitHub foi verificada pela igualdade da árvore e leitura da branch remota.
+
+## 2026-12-09 — Remediação frontend
+Um commit técnico (05620a53420a228f252d718532a6cec6b5e0f412), 23 arquivos, 1.017 adições e 2.630 remoções, concentradas no lockfile. Auditoria npm local: 18 → 0 alertas desde a base anterior. Candidato corrigido: 27 → 0 diagnósticos TypeScript. CI 48383121655 aprovou 11 testes (8 financeiros, 3 de schemas). Lint completo registrou 47 erros e 3 avisos em arquivos fora do diff. A árvore remota foi comparada com a árvore preparada localmente antes de atualizar a branch. Sem evidência visual aplicável a esta etapa. Cobrança não consultada.

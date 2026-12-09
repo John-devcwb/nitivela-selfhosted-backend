@@ -75,3 +75,7 @@ O backend passou em instalação limpa, build, auditoria sem alertas e 5/5 teste
 ## 2026-12-09 — CI backend verde, próxima etapa no frontend
 
 O backend d7c8181ef31a34cdcfabf1de9ca4d20ccd1b20ef passou em auditoria, instalação, build e testes no [CI Node 22](https://github.com/John-devcwb/nitivela-selfhosted-backend/actions/runs/48351263028), job 148472172813. A simulação local no frontend zerou os alertas, mas teve 27 diagnósticos de compilação. O manifesto e lockfile do frontend remoto ainda estão na base anterior. Retomar pela migração dos contratos dos formulários descrita em SPRINT_01. Homologação e integração real com PostgreSQL seguem pendentes.
+
+## 2026-12-09 — Dependências aprovadas nos dois repositórios
+
+Frontend 05620a53420a228f252d718532a6cec6b5e0f412, [CI 48383121655](https://github.com/John-devcwb/nitivela-selfhosted-frontend/actions/runs/48383121655), job 148586250391, aprovou auditoria, npm ci, build, 11 testes e typecheck. Backend d7c8181 teve o gate confirmado no run 48351263028. Retomar REC-004/005/007 com PostgreSQL descartável, cadastro/login, consulta de identidade, expiração/logout e isolamento. Permanece pendente a homologação no navegador e no banco. Lint completo do frontend tem 47 erros e 3 avisos fora do diff de remediação.
