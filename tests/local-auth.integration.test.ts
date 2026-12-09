@@ -169,6 +169,21 @@ test('local identities and account permissions work against PostgreSQL', async (
     assert.equal(otherHouseholdSummary.statusCode, 403);
   });
 
+  await context.test('logout revokes only the initiating session', async () => {
+    const registration = registrations.find(result => result.statusCode === 201);
+    assert.ok(registration);
+    const concurrentHeaders = authorization(registration.json().data.token);
+    assert.notEqual(concurrentHeaders.authorization, firstHeaders.authorization);
+    assert.equal((await app.inject({ url: '/auth/me', headers: concurrentHeaders })).statusCode, 200);
+
+    const logout = await app.inject({ method: 'POST', url: '/auth/logout', headers: firstHeaders });
+    assert.equal(logout.statusCode, 204);
+    assert.equal((await app.inject({ url: '/auth/me', headers: firstHeaders })).statusCode, 401);
+    assert.equal((await app.inject({ url: accountUrl, headers: firstHeaders })).statusCode, 401);
+    assert.equal((await app.inject({ url: '/auth/me', headers: concurrentHeaders })).statusCode, 200);
+    assert.equal((await app.inject({ url: '/auth/me', headers: secondHeaders })).statusCode, 200);
+  });
+
   const unauthenticated = await app.inject('/auth/me');
   assert.equal(unauthenticated.statusCode, 401);
   const issuedAt = Date.now() - 9 * 60 * 60 * 1000;

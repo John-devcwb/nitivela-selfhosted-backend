@@ -2,6 +2,7 @@ import type { FastifyRequest, FastifyReply } from 'fastify';
 import { env } from '../config/env.js';
 import { prisma } from '../db/prisma.js';
 import { verifyLocalToken } from '../auth/token.js';
+import { localTokenHash } from '../auth/local-session.js';
 import type { DecodedIdToken } from 'firebase-admin/auth';
 import { getFirebaseAuth } from '../config/firebase.js';
 import { UnauthorizedError, InvalidTokenError, EmailNotVerifiedError } from '../errors/index.js';
@@ -13,6 +14,7 @@ export interface AuthUser {
   uid: string;
   email: string;
   emailVerified: boolean;
+  localSessionHash?: string;
 }
 
 /**
@@ -68,15 +70,18 @@ export function authMiddleware(options: { requireEmailVerified?: boolean } = {})
       } catch {
         throw new InvalidTokenError();
       }
-      const user = await prisma.user.findUnique({
-        where: { firebaseUid: uid },
-        select: { firebaseUid: true, email: true, localPasswordHash: true },
+      if (!uid.startsWith('local:')) throw new InvalidTokenError();
+      const tokenHash = localTokenHash(token);
+      const session = await prisma.localSession.findUnique({
+        where: {
+          tokenHash,
+          expiresAt: { gt: new Date() },
+          user: { firebaseUid: uid, localPasswordHash: { not: null } },
+        },
+        select: { user: { select: { email: true } } },
       });
-      if (!user?.localPasswordHash || !user.firebaseUid.startsWith('local:')) {
-        throw new InvalidTokenError();
-      }
-      // Local accounts are authenticated by password, not external email verification.
-      request.authUser = { uid: user.firebaseUid, email: user.email, emailVerified: false };
+      if (!session) throw new InvalidTokenError();
+      request.authUser = { uid, email: session.user.email, emailVerified: false, localSessionHash: tokenHash };
       return;
     }
 

@@ -12,7 +12,8 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { env } from '../../shared/config/env.js';
 import { hashPassword, verifyPassword } from '../../shared/auth/password.js';
-import { issueLocalToken } from '../../shared/auth/token.js';
+import { createLocalSession } from '../../shared/auth/local-session.js';
+import { InvalidTokenError } from '../../shared/errors/index.js';
 
 const credentials = z.object({
   email: z.string().trim().email().max(254).transform(value => value.toLowerCase()),
@@ -39,13 +40,20 @@ export async function authRoutes(app: FastifyInstance) {
           select: { id: true, firebaseUid: true, email: true },
         });
         await getOrCreatePersonalHousehold(user.id, user.email);
-        return reply.code(201).send({ success: true, data: { token: issueLocalToken(user.firebaseUid) } });
+        return reply.code(201).send({ success: true, data: { token: await createLocalSession(user) } });
       } catch (error) {
         if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002') {
           return reply.code(409).send({ success: false, error: 'Account unavailable' });
         }
         throw error;
       }
+    });
+
+    app.post('/logout', { preHandler: authMiddleware() }, async (request, reply) => {
+      const { localSessionHash } = getAuthUser(request);
+      if (!localSessionHash) throw new InvalidTokenError();
+      await prisma.localSession.deleteMany({ where: { tokenHash: localSessionHash } });
+      return reply.code(204).send();
     });
 
     app.post('/login', rateLimit, async (request, reply) => {
@@ -58,7 +66,7 @@ export async function authRoutes(app: FastifyInstance) {
         return reply.code(401).send({ success: false, error: 'Invalid credentials' });
       }
       await getOrCreatePersonalHousehold(user.id, user.email);
-      return reply.send({ success: true, data: { token: issueLocalToken(user.firebaseUid) } });
+      return reply.send({ success: true, data: { token: await createLocalSession(user) } });
     });
   }
 

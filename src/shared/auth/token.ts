@@ -1,9 +1,9 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { env } from '../config/env.js';
 
 const ISSUER = 'recta-selfhosted';
 const AUDIENCE = 'recta-api';
-const TTL_SECONDS = 8 * 60 * 60;
+export const LOCAL_TOKEN_TTL_SECONDS = 8 * 60 * 60;
 const HEADER = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
 
 function sign(input: string): Buffer {
@@ -17,7 +17,7 @@ export function issueLocalToken(uid: string): string {
   if (!uid) throw new Error('Missing subject');
   const now = Math.floor(Date.now() / 1000);
   const payload = Buffer.from(JSON.stringify({
-    sub: uid, iss: ISSUER, aud: AUDIENCE, iat: now, exp: now + TTL_SECONDS,
+    sub: uid, iss: ISSUER, aud: AUDIENCE, jti: randomUUID(), iat: now, exp: now + LOCAL_TOKEN_TTL_SECONDS,
   })).toString('base64url');
   const input = HEADER + '.' + payload;
   return input + '.' + sign(input).toString('base64url');
@@ -42,7 +42,7 @@ export function verifyLocalToken(token: string): string {
       typeof claims.sub !== 'string' || !claims.sub ||
       !Number.isSafeInteger(claims.iat) || !Number.isSafeInteger(claims.exp) ||
       claims.iat > now || claims.exp <= now ||
-      claims.exp - claims.iat !== TTL_SECONDS) {
+      claims.exp - claims.iat !== LOCAL_TOKEN_TTL_SECONDS) {
     throw new Error('Invalid token claims');
   }
   return claims.sub;
