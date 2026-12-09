@@ -59,10 +59,10 @@ test('confirm import is idempotent on reimport (REC-012)', { skip: !hasDb }, asy
     const input = { householdId: household.id, accountId: account.id, csv };
 
     const preview = await previewCsvImport(input);
-    assert.deepEqual(preview.summary, { total: 2, new: 2, duplicates: 0, invalid: 0 });
+    assert.deepEqual(preview.summary, { total: 2, new: 2, duplicates: 0, ambiguous: 0, payments: 0, invalid: 0, suggested: 0 });
 
-    assert.deepEqual(await confirmCsvImport(input), { created: 2, skippedDuplicates: 0 });
-    assert.deepEqual(await confirmCsvImport(input), { created: 0, skippedDuplicates: 2 });
+    assert.deepEqual(await confirmCsvImport(input), { created: 2, skippedDuplicates: 0, skippedAmbiguous: 0, skippedPayments: 0 });
+    assert.deepEqual(await confirmCsvImport(input), { created: 0, skippedDuplicates: 2, skippedAmbiguous: 0, skippedPayments: 0 });
 
     const after = await prisma.account.findUniqueOrThrow({ where: { id: account.id } });
     assert.equal(after.availableBalance.toNumber(), 900);
