@@ -341,7 +341,7 @@ export const importCsvSchema = z.object({
   householdId: z.string().uuid().optional(),
   accountId: z.string().uuid(),
   format: z
-    .enum(['csv', 'nubank-csv', 'nubank-ofx', 'nubank-pdf', 'santander-pdf'])
+    .enum(['csv', 'nubank-csv', 'nubank-ofx', 'nubank-pdf', 'santander-pdf', 'open-invoice'])
     .optional(),
   // Text content (csv/ofx) or base64 (pdf, bounded again in pdf-text.ts).
   content: z.string().min(1).max(7_000_000).optional(),
@@ -350,5 +350,7 @@ export const importCsvSchema = z.object({
   excludeLines: z.array(z.number().int().positive()).max(1000).optional(),
 }).refine((v) => Boolean(v.content ?? v.csv), {
   message: 'content (or legacy csv) is required',
+}).refine((v) => v.format !== 'open-invoice' || (v.content ?? '').length <= 200_000, {
+  message: 'pasted open invoice text is too large',
 });
 export type ImportCsvInput = z.infer<typeof importCsvSchema>;

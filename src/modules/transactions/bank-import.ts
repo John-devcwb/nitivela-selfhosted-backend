@@ -329,3 +329,90 @@ export function parseSantanderPdfPages(pages: PdfTextItem[][]): BankImportResult
   } : null;
   return { rows, errors, expectedNetCents, invoice };
 }
+
+export const MAX_OPEN_INVOICE_CHARS = 200_000;
+
+const OPEN_INVOICE_HEADINGS = /^(fatura (aberta|atual)|compras|lan[çc]amentos|transa[çc][õo]es|extrato|cart[ãa]o de cr[ée]dito)$/i;
+
+/**
+ * Fatura aberta colada pelo usuário: uma compra por linha, copiada do app
+ * do banco. Sem total de fatura fechada, expectedNetCents é null e nada
+ * exige reconciliação. Valor positivo é compra, negativo é crédito ou
+ * estorno, e pagamento de fatura nunca entra como receita. Texto colado
+ * é entrada hostil: limites de tamanho, linhas e comprimento de linha,
+ * e nenhuma parte do texto é executada ou interpretada como comando.
+ */
+export function parseOpenInvoiceText(text: string, reference = new Date()): BankImportResult {
+  const rows: BankImportRow[] = [];
+  const errors: ImportError[] = [];
+  if (text.length > MAX_OPEN_INVOICE_CHARS) {
+    return { rows, errors: [{ line: 1, message: 'Pasted text too large' }], expectedNetCents: null };
+  }
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
+  const nonEmpty = lines.filter((l) => l.trim() !== '');
+  if (nonEmpty.length === 0) {
+    return { rows, errors: [{ line: 1, message: 'No pasted transactions found' }], expectedNetCents: null };
+  }
+  if (nonEmpty.length > MAX_IMPORT_ROWS_BANK) {
+    return { rows, errors: [{ line: 1, message: `Too many rows (max ${MAX_IMPORT_ROWS_BANK})` }], expectedNetCents: null };
+  }
+
+  const refYear = reference.getUTCFullYear();
+  const refMonth = reference.getUTCMonth() + 1;
+
+  lines.forEach((raw, i) => {
+    const lineNo = i + 1;
+    const line = raw.trim();
+    if (!line || OPEN_INVOICE_HEADINGS.test(line)) return;
+    if (line.length > 500) {
+      errors.push({ line: lineNo, message: 'Invalid pasted row' });
+      return;
+    }
+    // Valor no fim da linha: [-]R$ 1.234,56, 123,45, 29.90, (20,00).
+    const amountMatch = line.match(/([-\u2212])?\s*R?\$?\s*\(?(-?\d{1,3}(?:\.\d{3})*,\d{2}|-?\d+,\d{2}|-?\d+\.\d{2}|-?\d{1,3}(?:\.\d{3})+|-?\d+)\)?\s*$/i);
+    if (!amountMatch) {
+      errors.push({ line: lineNo, message: 'Invalid pasted row' });
+      return;
+    }
+    const parenthesized = /\(\s*-?[\d.,]+\s*\)\s*$/.test(line);
+    const amountRaw = amountMatch[2];
+    let cents = brMoneyToCents(amountRaw.includes(',') ? amountRaw : `${amountRaw.replace(/\.(?=\d{3}$)/g, '').replace('.', ',')}${amountRaw.includes('.') ? '' : ',00'}`);
+    if (cents === null && /^-?0+([.,]0+)?$/.test(amountMatch[2])) return; // valor zero nao e lancamento
+    if (cents === null) {
+      errors.push({ line: lineNo, message: 'Invalid pasted row' });
+      return;
+    }
+    if (amountMatch[1] || parenthesized) cents = -Math.abs(cents);
+
+    let rest = line.slice(0, amountMatch.index).replace(/[;|\t]+\s*$/, '').trim();
+    let date: string | null = null;
+    const iso = rest.match(/^(\d{4})-(\d{2})-(\d{2})[\s;|\t]+(.+)$/);
+    const br = rest.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?[\s;|\t]+(.+)$/);
+    const named = rest.match(/^(\d{1,2})\s+(?:de\s+)?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)(?:\s+(?:de\s+)?(\d{4}))?[\s;|\t]+(.+)$/i);
+    if (iso) {
+      date = isoDate(+iso[1], +iso[2], +iso[3]);
+      rest = iso[4];
+    } else if (br) {
+      const month = +br[2];
+      const year = br[3] ? (br[3].length === 2 ? 2000 + +br[3] : +br[3]) : rowYear(month, refYear, refMonth);
+      date = isoDate(year, month, +br[1]);
+      rest = br[4];
+    } else if (named) {
+      const month = MONTHS[named[2].toUpperCase()];
+      const year = named[3] ? +named[3] : rowYear(month, refYear, refMonth);
+      date = isoDate(year, month, +named[1]);
+      rest = named[4];
+    }
+    const description = rest.replace(/^[;|\t\s]+|[;|\t\s]+$/g, '').replace(/\s+/g, ' ').trim();
+    if (!date || !description) {
+      errors.push({ line: lineNo, message: 'Invalid pasted row' });
+      return;
+    }
+    rows.push(toRow(lineNo, date, description, cents));
+  });
+
+  if (rows.length === 0 && errors.length === 0) {
+    errors.push({ line: 1, message: 'No pasted transactions found' });
+  }
+  return { rows, errors, expectedNetCents: null };
+}

@@ -114,9 +114,24 @@ export function importFingerprint(
   accountId: string,
   row: Pick<ImportRow, 'date' | 'description' | 'type' | 'amount'>,
 ): string {
-  const normalized = row.description.trim().toLowerCase().replace(/\s+/g, ' ');
+  // Normaliza para a fatura aberta colada casar com a fatura fechada:
+  // caixa, acentos, pontuacao e o marcador "(parcela 04/10)" viram a
+  // mesma forma de "04/10" copiado do app do banco.
+  const normalized = row.description
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\(?\bparcela\b\s*/g, '')
+    .replace(/[^a-z0-9/]+/g, ' ')
+    .trim()
+    .replace(/\s+/g, ' ');
   const cents = Math.round(row.amount * 100);
   return createHash('sha256')
     .update(`${householdId}|${accountId}|${row.date}|${row.type}|${cents}|${normalized}`)
     .digest('hex');
+}
+
+/** Chave de possivel duplicada: mesma data, tipo e valor na mesma conta. */
+export function importCandidateKey(date: string, type: string, amount: number): string {
+  return `${date}|${type}|${Math.round(amount * 100)}`;
 }

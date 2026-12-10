@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseImportCsv, importFingerprint } from '../src/modules/transactions/csv-import.js';
+import { parseImportCsv, importFingerprint, importCandidateKey } from '../src/modules/transactions/csv-import.js';
 
 test('parses Brazilian CSV (; delimiter, dd/mm/yyyy, 1.234,56, sign = type)', () => {
   const { rows, errors } = parseImportCsv(
@@ -71,4 +71,17 @@ test('confirm import is idempotent on reimport (REC-012)', { skip: !hasDb }, asy
     await prisma.household.delete({ where: { id: household.id } });
     await prisma.$disconnect();
   }
+});
+
+test('dedup fatura aberta x fechada: descricao normalizada casa, diferente cai ambiguo', () => {
+  const open = { date: '2026-12-10', description: 'LOJA EXEMPLO 04/10', type: 'EXPENSE' as const, amount: 100 };
+  const closed = { ...open, description: 'Loja Exemplo (parcela 04/10)' };
+  assert.equal(importFingerprint('h1', 'acc1', open), importFingerprint('h1', 'acc1', closed));
+  const other = { ...open, description: 'Loja Exemplo compra online' };
+  assert.notEqual(importFingerprint('h1', 'acc1', open), importFingerprint('h1', 'acc1', other));
+  // Mesma data, tipo e valor: e o criterio de possivel duplicada da previa.
+  assert.equal(
+    importCandidateKey(open.date, open.type, open.amount),
+    importCandidateKey(other.date, other.type, other.amount),
+  );
 });

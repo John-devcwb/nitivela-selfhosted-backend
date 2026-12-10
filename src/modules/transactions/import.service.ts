@@ -3,12 +3,13 @@ import { prisma } from '../../shared/db/prisma.js';
 import { BadRequestError, NotFoundError } from '../../shared/errors/index.js';
 import { AccountType, CategoryName, TransactionType } from '../../shared/enums/index.js';
 import { updateBalanceForNormalTransaction, recalculateCreditCardLimit } from '../../shared/services/balance.service.js';
-import { parseImportCsv, importFingerprint } from './csv-import.js';
+import { parseImportCsv, importFingerprint, importCandidateKey } from './csv-import.js';
 import {
   parseNubankCsv,
   parseNubankOfx,
   parseNubankPdfLines,
   parseSantanderPdfPages,
+  parseOpenInvoiceText,
   type BankImportResult,
   type BankImportRow,
 } from './bank-import.js';
@@ -25,7 +26,7 @@ import { loadCategorizationHistory } from '../categories/categories.service.js';
  * decision: marked in preview, default not imported, decided line by
  * line). Invoice payment rows are never imported as income.
  */
-export type ImportFormat = 'csv' | 'nubank-csv' | 'nubank-ofx' | 'nubank-pdf' | 'santander-pdf';
+export type ImportFormat = 'csv' | 'nubank-csv' | 'nubank-ofx' | 'nubank-pdf' | 'santander-pdf' | 'open-invoice';
 
 export interface ImportInput {
   householdId: string;
@@ -65,6 +66,9 @@ async function parseInput(input: ImportInput): Promise<BankImportResult> {
       const pages = await extractPdfPages(content);
       return parseSantanderPdfPages(pages);
     }
+    case 'open-invoice':
+      // Fatura aberta colada: sem total fechado, sem reconciliacao.
+      return parseOpenInvoiceText(content);
     default:
       throw new BadRequestError('Unsupported import format');
   }
@@ -113,7 +117,7 @@ async function annotate(input: ImportInput) {
     : [];
   const candidateKeys = new Set(
     candidates.map(
-      (t) => `${t.date.toISOString().slice(0, 10)}|${t.type}|${Math.round(t.amount.toNumber() * 100)}`,
+      (t) => importCandidateKey(t.date.toISOString().slice(0, 10), t.type, t.amount.toNumber()),
     ),
   );
 
@@ -126,7 +130,7 @@ async function annotate(input: ImportInput) {
     const ambiguousDuplicate =
       !duplicate &&
       row.kind === 'transaction' &&
-      candidateKeys.has(`${row.date}|${row.type}|${Math.round(row.amount * 100)}`);
+      candidateKeys.has(importCandidateKey(row.date, row.type, row.amount));
     const suggestedCategoryName =
       row.kind === 'transaction'
         ? suggestCategory(history, row.description, row.type)?.categoryName ?? null
