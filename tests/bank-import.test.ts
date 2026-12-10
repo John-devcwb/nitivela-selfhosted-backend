@@ -174,3 +174,29 @@ test('REC-011 Santander PDF: linha com valor zero nao bloqueia nem vira lancamen
   ]);
   assert.equal(expectedNetCents, 10000);
 });
+
+test('Santander PDF: parcela fica na descricao e resumo da fatura vai aberto', () => {
+  const item = (x: number, y: number, str: string) => ({ x, y, str });
+  const pages = [[
+    item(400, 748, '10/12/2026'),
+    item(10, 700, 'Detalhamento da Fatura'),
+    item(33, 680, '01/03 Loja Ficticia'), item(168, 680, '04/10'), item(211, 680, '100,00'),
+    item(33, 660, '02/11 Compra Unica'), item(168, 660, '01/01'), item(211, 660, '50,00'),
+    item(33, 640, '05/11 PAGAMENTO DE FATURA-INTERNET'), item(201, 640, '-250,00'),
+    item(33, 620, '06/11 Estorno Loja'), item(205, 620, '-10,00'),
+    item(10, 600, 'Resumo da Fatura'),
+    item(10, 580, 'Saldo Anterior'), item(203, 580, '250,00'),
+    item(10, 520, '(-) Total de pagamentos'), item(203, 520, '250,00'),
+    item(10, 480, '(=) Total desta fatura'), item(203, 480, '140,00'),
+  ]];
+  const result = parseSantanderPdfPages(pages);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.rows[0].description, 'Loja Ficticia (parcela 04/10)');
+  assert.equal(result.rows[1].description, 'Compra Unica');
+  assert.deepEqual(result.invoice, {
+    totalCents: 14000,
+    previousBalanceCents: 25000,
+    previousPaymentCents: 25000,
+  });
+  assert.equal(result.expectedNetCents, 14000);
+});

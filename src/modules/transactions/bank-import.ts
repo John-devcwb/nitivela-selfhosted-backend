@@ -18,10 +18,18 @@ export interface BankImportRow extends ImportRow {
   kind: 'transaction' | 'payment';
 }
 
+export interface InvoiceSummary {
+  totalCents: number;
+  previousBalanceCents: number;
+  previousPaymentCents: number;
+}
+
 export interface BankImportResult {
   rows: BankImportRow[];
   errors: ImportError[];
   expectedNetCents: number | null;
+  /** Resumo impresso na fatura, para a tela mostrar a conta aberta. */
+  invoice?: InvoiceSummary | null;
 }
 
 export const MAX_IMPORT_ROWS_BANK = 1000;
@@ -190,7 +198,12 @@ export function parseNubankPdfLines(lines: string[]): BankImportResult {
     rows.push(toRow(i + 1, date, m[3].trim(), m[4] ? -cents : cents));
   });
   if (rows.length === 0) errors.push({ line: 1, message: 'No Nubank PDF transactions found' });
-  return { rows, errors, expectedNetCents };
+  const invoice = totalToPay !== null ? {
+    totalCents: totalToPay,
+    previousBalanceCents: previous ?? 0,
+    previousPaymentCents: paymentReceived ?? 0,
+  } : null;
+  return { rows, errors, expectedNetCents, invoice };
 }
 
 export interface PdfTextItem {
@@ -282,8 +295,13 @@ export function parseSantanderPdfPages(pages: PdfTextItem[][]): BankImportResult
         errors.push({ line: ++lineNo, message: 'Invalid Santander PDF row' });
         continue;
       }
-      // Description without the trailing installment marker (NN/NN).
-      const description = dated[3].replace(/\s+\d{2}\/\d{2}(\s+-?[\d.]+,\d{2})*$/, '').trim();
+      // Keep the installment marker: without it the user cannot tell
+      // where the charge came from. 01/01 is a single purchase, no marker.
+      const parcela = dated[3].match(/\s+(\d{2})\/(\d{2})(\s+-?[\d.]+,\d{2})*$/);
+      const base = dated[3].replace(/\s+\d{2}\/\d{2}(\s+-?[\d.]+,\d{2})*$/, '').trim();
+      const description = parcela && !(parcela[1] === '01' && parcela[2] === '01')
+        ? `${base} (parcela ${parcela[1]}/${parcela[2]})`
+        : base;
       lineNo++;
       if (rows.length >= MAX_IMPORT_ROWS_BANK) {
         errors.push({ line: lineNo, message: `Too many rows (max ${MAX_IMPORT_ROWS_BANK})` });
@@ -304,5 +322,10 @@ export function parseSantanderPdfPages(pages: PdfTextItem[][]): BankImportResult
     }
   }
   if (rows.length === 0) errors.push({ line: 1, message: 'No Santander PDF transactions found' });
-  return { rows, errors, expectedNetCents };
+  const invoice = total !== null ? {
+    totalCents: total,
+    previousBalanceCents: previous ?? 0,
+    previousPaymentCents: payment ?? 0,
+  } : null;
+  return { rows, errors, expectedNetCents, invoice };
 }

@@ -87,7 +87,7 @@ function netCents(rows: BankImportRow[]): number {
 
 async function annotate(input: ImportInput) {
   const account = await loadAccount(input);
-  const { rows, errors, expectedNetCents } = await parseInput(input);
+  const { rows, errors, expectedNetCents, invoice } = await parseInput(input);
   const fingerprints = rows.map((row) => importFingerprint(input.householdId, input.accountId, row));
   const existing = fingerprints.length
     ? await prisma.transaction.findMany({
@@ -135,6 +135,9 @@ async function annotate(input: ImportInput) {
   });
 
   const rowsNetCents = netCents(rows);
+  const sumKind = (kind: string, type: string) => rows
+    .filter((r) => r.kind === kind && r.type === type)
+    .reduce((sum, r) => sum + Math.round(r.amount * 100), 0);
   // 1-cent tolerance: bank OFX ledger balances can round a cent off the sum.
   const reconciles =
     expectedNetCents === null ? null : Math.abs(rowsNetCents - expectedNetCents) <= 1;
@@ -142,7 +145,17 @@ async function annotate(input: ImportInput) {
     account,
     rows: annotated,
     errors,
-    reconciliation: { expectedNetCents, rowsNetCents, reconciles },
+    reconciliation: {
+      expectedNetCents,
+      rowsNetCents,
+      reconciles,
+      expenseCents: sumKind('transaction', 'EXPENSE'),
+      creditCents: sumKind('transaction', 'INCOME'),
+      paymentCents: sumKind('payment', 'INCOME'),
+      invoiceTotalCents: invoice?.totalCents ?? null,
+      previousBalanceCents: invoice?.previousBalanceCents ?? null,
+      previousPaymentCents: invoice?.previousPaymentCents ?? null,
+    },
   };
 }
 

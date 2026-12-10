@@ -1,5 +1,7 @@
 import { prisma } from '../../shared/db/prisma.js';
 import { parseMonthFilter } from '../../shared/utils/pagination.js';
+import { dashboardPeriod } from './dashboard-period.js';
+export { dashboardPeriod };
 import { isInvoicePayment } from '../transactions/invoice-payment.js';
 import { TransactionType, CategoryType, GENERAL_BUDGET_CATEGORY, getCategoriesByType } from '../../shared/enums/index.js';
 import type {
@@ -16,19 +18,17 @@ import type {
   DashboardHeatmapDay,
 } from './dashboard.schema.js';
 
+
+
 /**
  * Get complete dashboard overview with all aggregated data
  */
 export async function getDashboardOverview(query: DashboardOverviewQuery): Promise<DashboardOverviewResponse> {
   const { householdId, month } = query;
-  const { start: monthStart, end: monthEnd } = parseMonthFilter(month);
-
-  // Calculate previous month for trends
-  const [year, monthNum] = month.split('-').map(Number);
-  const prevMonth = monthNum === 1 
-    ? `${year - 1}-12` 
-    : `${year}-${String(monthNum - 1).padStart(2, '0')}`;
-  const { start: prevMonthStart, end: prevMonthEnd } = parseMonthFilter(prevMonth);
+  const months = query.months ?? 1;
+  const period = dashboardPeriod(month, months);
+  const { start: monthStart, end: monthEnd } = period;
+  const { previousStart: prevMonthStart, previousEnd: prevMonthEnd } = period;
 
   // Competência: card purchases count on the purchase date in every
   // aggregate below; only the invoice payment (transfer) is excluded,
@@ -77,10 +77,11 @@ export async function getDashboardOverview(query: DashboardOverviewQuery): Promi
         account: { select: { type: true } },
       },
     }),
-    // Last 6 months aggregated data for comparison
-    getMonthlyAggregates(householdId, 6, month),
-    // Last 12 months aggregated data for balance evolution
-    getMonthlyAggregates(householdId, 12, month),
+    // Comparison: the period itself month by month when it spans more
+    // than one month (quarter/year), else the last 6 months.
+    getMonthlyAggregates(householdId, months > 1 ? months : 6, months > 1 ? period.endMonth : month),
+    // Balance evolution over the same span (12 months for a single month).
+    getMonthlyAggregates(householdId, months > 1 ? months : 12, months > 1 ? period.endMonth : month),
   ]);
 
   // Infer transaction type from category for recurring transactions
@@ -129,6 +130,7 @@ export async function getDashboardOverview(query: DashboardOverviewQuery): Promi
 
   return {
     summary,
+    previousSummary,
     trend,
     forecast,
     categoryBreakdown,

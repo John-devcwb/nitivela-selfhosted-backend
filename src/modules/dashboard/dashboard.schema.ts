@@ -6,6 +6,9 @@ import { z } from 'zod';
 export const dashboardOverviewQuerySchema = z.object({
   householdId: z.string().uuid(),
   month: z.string().regex(/^\d{4}-\d{2}$/, 'Month must be in YYYY-MM format'),
+  // Period length in months starting at `month`: 1 = month, 3 = quarter,
+  // 12 = year. The annual view used to query January only.
+  months: z.coerce.number().int().min(1).max(12).default(1),
 });
 
 export type DashboardOverviewQuery = z.infer<typeof dashboardOverviewQuerySchema>;
@@ -75,6 +78,7 @@ export interface DashboardHeatmapDay {
 
 export interface DashboardOverviewResponse {
   summary: DashboardSummary;
+  previousSummary: DashboardSummary;
   trend: DashboardTrend;
   forecast: DashboardForecast;
   categoryBreakdown: CategoryBreakdown[];

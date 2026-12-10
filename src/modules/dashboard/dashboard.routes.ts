@@ -26,6 +26,7 @@ export async function dashboardRoutes(app: FastifyInstance) {
         properties: {
           householdId: { type: 'string', format: 'uuid' },
           month: { type: 'string', pattern: '^\\d{4}-\\d{2}$' },
+          months: { type: 'integer', minimum: 1, maximum: 12 },
         },
       },
       response: {
