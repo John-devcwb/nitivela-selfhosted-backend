@@ -275,6 +275,9 @@ export function parseSantanderPdfPages(pages: PdfTextItem[][]): BankImportResult
       const month = +dated[2];
       const date = isoDate(rowYear(month, dueYear, dueMonth), month, +dated[1]);
       const cents = brMoneyToCents(seg.amounts[0]);
+      // Linha com valor zero (tarifa isenta, credito zerado) nao e
+      // lancamento e nao muda a soma: ignora sem bloquear a importacao.
+      if (/^-?0+,00$/.test(seg.amounts[0])) continue;
       if (!date || cents === null) {
         errors.push({ line: ++lineNo, message: 'Invalid Santander PDF row' });
         continue;

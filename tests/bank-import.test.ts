@@ -154,3 +154,23 @@ test('REC-011 ambiguous duplicate default skip + reconciliation block', { skip: 
     await prisma.$disconnect();
   }
 });
+
+test('REC-011 Santander PDF: linha com valor zero nao bloqueia nem vira lancamento', () => {
+  const item = (x: number, y: number, str: string) => ({ x, y, str });
+  const pages = [[
+    item(400, 748, '10/12/2026'),
+    item(10, 700, 'Detalhamento da Fatura'),
+    item(33, 680, '01/11 Loja Ficticia'), item(211, 680, '100,00'),
+    item(33, 660, '02/11 Tarifa isenta ficticia'), item(211, 660, '0,00'),
+    item(33, 640, '03/11 Credito zerado ficticio'), item(211, 640, '-0,00'),
+    item(10, 600, 'Resumo da Fatura'),
+    item(10, 580, 'Saldo Anterior'), item(203, 580, '0,00'),
+    item(10, 480, '(=) Total desta fatura'), item(203, 480, '100,00'),
+  ]];
+  const { rows, errors, expectedNetCents } = parseSantanderPdfPages(pages);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(rows.map((r) => [r.date, r.type, r.amount]), [
+    ['2026-11-01', 'EXPENSE', 100],
+  ]);
+  assert.equal(expectedNetCents, 10000);
+});
