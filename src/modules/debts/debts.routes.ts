@@ -10,6 +10,8 @@ import {
   settleDebtSchema,
   listDebtsQuerySchema,
   debtIdParamSchema,
+  debtResponseSchema,
+  debtListResponseSchema,
 } from './debts.schema.js';
 import * as debtsService from './debts.service.js';
 
@@ -40,7 +42,7 @@ export async function debtRoutes(app: FastifyInstance) {
           notes: { type: 'string', maxLength: 1000 },
         },
       },
-      response: { 200: { type: 'object', properties: { success: { type: 'boolean' }, data: { type: 'object' } } } },
+      response: debtResponseSchema,
     },
   }, async (request, reply) => {
     const body = createDebtSchema.parse(request.body);
@@ -63,7 +65,7 @@ export async function debtRoutes(app: FastifyInstance) {
           status: { type: 'string', enum: ['OPEN', 'PARTIALLY_SETTLED', 'SETTLED', 'CANCELLED'] },
         },
       },
-      response: { 200: { type: 'object', properties: { success: { type: 'boolean' }, data: { type: 'array', items: { type: 'object' } } } } },
+      response: debtListResponseSchema,
     },
   }, async (request, reply) => {
     const query = listDebtsQuerySchema.parse(request.query);
@@ -80,7 +82,7 @@ export async function debtRoutes(app: FastifyInstance) {
       security: [{ bearerAuth: [] }],
       params: { type: 'object', required: ['debtId'], properties: { debtId: { type: 'string', format: 'uuid' } } },
       querystring: { type: 'object', properties: { householdId: { type: 'string', format: 'uuid' } } },
-      response: { 200: { type: 'object', properties: { success: { type: 'boolean' }, data: { type: 'object' } } } },
+      response: debtResponseSchema,
     },
   }, async (request, reply) => {
     const { debtId } = debtIdParamSchema.parse(request.params);
@@ -108,7 +110,7 @@ export async function debtRoutes(app: FastifyInstance) {
           notes: { type: 'string', maxLength: 1000 },
         },
       },
-      response: { 200: { type: 'object', properties: { success: { type: 'boolean' }, data: { type: 'object' } } } },
+      response: debtResponseSchema,
     },
   }, async (request, reply) => {
     const { debtId } = debtIdParamSchema.parse(request.params);
@@ -127,7 +129,7 @@ export async function debtRoutes(app: FastifyInstance) {
       security: [{ bearerAuth: [] }],
       params: { type: 'object', required: ['debtId'], properties: { debtId: { type: 'string', format: 'uuid' } } },
       querystring: { type: 'object', properties: { householdId: { type: 'string', format: 'uuid' } } },
-      response: { 200: { type: 'object', properties: { success: { type: 'boolean' }, data: { type: 'object' } } } },
+      response: debtResponseSchema,
     },
   }, async (request, reply) => {
     const { debtId } = debtIdParamSchema.parse(request.params);

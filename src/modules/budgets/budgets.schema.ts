@@ -77,3 +77,21 @@ export const budgetSummaryQuerySchema = z.object({
 
 export type BudgetSummaryQuery = z.infer<typeof budgetSummaryQuerySchema>;
 
+
+/**
+ * Fastify response schema for the budget summary and creation.
+ * additionalProperties is required: without it the serializer strips
+ * every field and spending reaches the UI as zero.
+ */
+const budgetDataBodySchema = {
+  type: 'object',
+  properties: {
+    success: { type: 'boolean' },
+    data: { type: 'object', additionalProperties: true },
+  },
+} as const;
+
+export const budgetDataResponseSchema = {
+  200: budgetDataBodySchema,
+  201: budgetDataBodySchema,
+} as const;

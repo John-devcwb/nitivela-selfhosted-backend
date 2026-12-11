@@ -11,6 +11,7 @@ import {
   budgetIdParamSchema,
   listBudgetsQuerySchema,
   budgetSummaryQuerySchema,
+  budgetDataResponseSchema,
 } from './budgets.schema.js';
 import * as budgetsService from './budgets.service.js';
 
@@ -76,15 +77,7 @@ export async function budgetRoutes(app: FastifyInstance) {
           householdId: { type: 'string', format: 'uuid' },
         },
       },
-      response: {
-        200: {
-          type: 'object',
-          properties: {
-            success: { type: 'boolean' },
-            data: { type: 'object' },
-          },
-        },
-      },
+      response: budgetDataResponseSchema,
     },
   }, async (request, reply) => {
     const query = budgetSummaryQuerySchema.parse(request.query);
@@ -119,15 +112,7 @@ export async function budgetRoutes(app: FastifyInstance) {
           limit: { type: 'number' },
         },
       },
-      response: {
-        201: {
-          type: 'object',
-          properties: {
-            success: { type: 'boolean' },
-            data: { type: 'object' },
-          },
-        },
-      },
+      response: budgetDataResponseSchema,
     },
   }, async (request, reply) => {
     const input = createBudgetSchema.parse(request.body);

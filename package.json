@@ -20,7 +20,7 @@
     "script:recompute-balances": "tsx src/scripts/recompute-account-balances-safe.ts",
     "lint": "eslint src tests",
     "typecheck": "tsc --noEmit",
-    "test:auth": "tsx --test tests/local-auth.test.ts tests/recurring-projections.test.ts tests/security.test.ts tests/category-stats.test.ts tests/join-codes.test.ts tests/financial-integrity.test.ts tests/accounts-integrity.test.ts tests/invoice-installments.test.ts tests/csv-import.test.ts tests/competencia.test.ts tests/categorization.test.ts tests/debts.test.ts tests/bank-import.test.ts tests/dashboard-period.test.ts"
+    "test:auth": "tsx --test tests/local-auth.test.ts tests/recurring-projections.test.ts tests/security.test.ts tests/category-stats.test.ts tests/join-codes.test.ts tests/financial-integrity.test.ts tests/accounts-integrity.test.ts tests/invoice-installments.test.ts tests/csv-import.test.ts tests/competencia.test.ts tests/categorization.test.ts tests/debts.test.ts tests/bank-import.test.ts tests/dashboard-period.test.ts tests/response-schemas.test.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.4.3",

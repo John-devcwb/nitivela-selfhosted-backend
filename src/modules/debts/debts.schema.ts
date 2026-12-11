@@ -10,7 +10,7 @@ export const debtStatusEnum = z.enum(['OPEN', 'PARTIALLY_SETTLED', 'SETTLED', 'C
 export const createDebtSchema = z.object({
   householdId: z.string().uuid().optional(),
   kind: debtKindEnum,
-  counterparty: z.string().min(1).max(100).trim(),
+  counterparty: z.string().trim().min(1).max(100),
   description: z.string().max(255).trim().optional(),
   amount: moneyAmountSchema,
   dueDate: localDateSchema.optional(),
@@ -35,3 +35,27 @@ export const listDebtsQuerySchema = z.object({
 export type ListDebtsQuery = z.infer<typeof listDebtsQuerySchema>;
 
 export const debtIdParamSchema = z.object({ debtId: z.string().uuid() });
+
+/**
+ * Fastify response schemas. additionalProperties is required: without it
+ * the serializer strips every field and debts reach the UI as {}.
+ */
+export const debtResponseSchema = {
+  200: {
+    type: 'object',
+    properties: {
+      success: { type: 'boolean' },
+      data: { type: 'object', additionalProperties: true },
+    },
+  },
+} as const;
+
+export const debtListResponseSchema = {
+  200: {
+    type: 'object',
+    properties: {
+      success: { type: 'boolean' },
+      data: { type: 'array', items: { type: 'object', additionalProperties: true } },
+    },
+  },
+} as const;
