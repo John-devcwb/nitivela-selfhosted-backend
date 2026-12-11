@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { remainingAmount, statusAfterSettlement } from '../src/modules/debts/debts.js';
+import { remainingAmount, statusAfterSettlement, settlementBalanceChange } from '../src/modules/debts/debts.js';
 
 test('REC-015 remaining and status transitions', () => {
   assert.equal(remainingAmount(300, 0), 300);
@@ -8,6 +8,13 @@ test('REC-015 remaining and status transitions', () => {
   assert.equal(statusAfterSettlement(300, 0), 'OPEN');
   assert.equal(statusAfterSettlement(300, 100), 'PARTIALLY_SETTLED');
   assert.equal(statusAfterSettlement(300, 300), 'SETTLED');
+});
+
+test('settlement cash effect: receivable in, payable out, no account no move', () => {
+  assert.equal(settlementBalanceChange('RECEIVABLE', 300, true), 300);
+  assert.equal(settlementBalanceChange('PAYABLE', 300, true), -300);
+  assert.equal(settlementBalanceChange('RECEIVABLE', 300, false), 0);
+  assert.equal(settlementBalanceChange('PAYABLE', 300, false), 0);
 });
 
 // Integration against the disposable PostgreSQL in CI. Spec rules: a
@@ -45,8 +52,32 @@ test('REC-015 reimbursement settles without becoming income', { skip: !hasDb }, 
     assert.equal(done.status, 'SETTLED');
     assert.equal(done.remainingAmount, 0);
 
-    // Settling created no income/expense transaction.
+    // Settling without an account created no transaction and moved no balance.
     assert.equal(await prisma.transaction.count({ where: { householdId: household.id } }), 0);
+
+    const account = await prisma.account.create({
+      data: { householdId: household.id, name: 'Conta ficticia', type: 'CHECKING', balance: 1000, totalBalance: 1000, availableBalance: 1000 },
+    });
+    const receivable = await debts.createDebt({
+      householdId: household.id, kind: 'RECEIVABLE', counterparty: 'Colega ficticio', amount: 300,
+    });
+    const settledIn = await debts.settleDebt(receivable.id, household.id, { amount: 300, accountId: account.id });
+    assert.equal(settledIn.status, 'SETTLED');
+    let after = await prisma.account.findUniqueOrThrow({ where: { id: account.id } });
+    assert.equal(after.availableBalance.toNumber(), 1300);
+    // Cash movement is a transfer, never income.
+    const cashIn = await prisma.transaction.findMany({ where: { householdId: household.id } });
+    assert.equal(cashIn.length, 1);
+    assert.equal(cashIn[0].type, 'TRANSFER');
+
+    const payable = await debts.createDebt({
+      householdId: household.id, kind: 'PAYABLE', counterparty: 'Colega ficticio', amount: 120,
+    });
+    await debts.settleDebt(payable.id, household.id, { amount: 120, accountId: account.id });
+    after = await prisma.account.findUniqueOrThrow({ where: { id: account.id } });
+    assert.equal(after.availableBalance.toNumber(), 1180);
+    const types = (await prisma.transaction.findMany({ where: { householdId: household.id } })).map((t) => t.type);
+    assert.deepEqual(types, ['TRANSFER', 'TRANSFER']);
   } finally {
     await prisma.household.delete({ where: { id: household.id } });
     await prisma.household.delete({ where: { id: other.id } });

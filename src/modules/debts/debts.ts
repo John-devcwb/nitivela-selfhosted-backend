@@ -1,10 +1,10 @@
 /**
  * Debts & reimbursements (REC-015, decision D08): separate module, manual
  * conciliation. Spec rules: a loan received is not income, a loan granted
- * is not consumption, a reimbursement is not income — so settling a debt
- * never creates an income/expense transaction and never changes a balance
- * silently; it only records the settlement, optionally linked to an
- * existing transaction of the same household for manual conciliation.
+ * is not consumption, a reimbursement is not income. Settling with an
+ * account chosen records a TRANSFER cash movement on that account, so the
+ * balance and cash flow move without becoming income or expense. Without
+ * an account it only records the settlement.
  * Pure helpers: no I/O.
  */
 export type DebtStatusValue = 'OPEN' | 'PARTIALLY_SETTLED' | 'SETTLED' | 'CANCELLED';
@@ -19,4 +19,14 @@ export function statusAfterSettlement(amount: number, settledAmount: number): De
   if (cents(settledAmount) <= 0) return 'OPEN';
   if (cents(settledAmount) >= cents(amount)) return 'SETTLED';
   return 'PARTIALLY_SETTLED';
+}
+
+/** Cash effect of a settlement on the chosen account (D08: never income/expense). */
+export function settlementBalanceChange(
+  kind: 'RECEIVABLE' | 'PAYABLE',
+  amount: number,
+  hasAccount: boolean,
+): number {
+  if (!hasAccount) return 0;
+  return kind === 'RECEIVABLE' ? amount : -amount;
 }

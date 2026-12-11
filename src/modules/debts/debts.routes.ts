@@ -107,6 +107,7 @@ export async function debtRoutes(app: FastifyInstance) {
           amount: { type: 'number' },
           date: { type: 'string' },
           transactionId: { type: 'string', format: 'uuid' },
+          accountId: { type: 'string', format: 'uuid' },
           notes: { type: 'string', maxLength: 1000 },
         },
       },

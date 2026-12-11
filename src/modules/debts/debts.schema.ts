@@ -23,6 +23,9 @@ export const settleDebtSchema = z.object({
   date: localDateSchema.optional(),
   // Manual conciliation: link to an existing transaction of the same household.
   transactionId: z.string().uuid().optional(),
+  // Account where the money entered (receivable) or left (payable). When
+  // chosen, settling moves that balance as a transfer, never income/expense.
+  accountId: z.string().uuid().optional(),
   notes: z.string().max(1000).optional(),
 });
 export type SettleDebtInput = z.infer<typeof settleDebtSchema>;
