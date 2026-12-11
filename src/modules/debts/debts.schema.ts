@@ -30,6 +30,12 @@ export const settleDebtSchema = z.object({
 });
 export type SettleDebtInput = z.infer<typeof settleDebtSchema>;
 
+/** Link cash to a settlement recorded without an account. */
+export const linkSettlementCashSchema = z.object({
+  accountId: z.string().uuid(),
+});
+export type LinkSettlementCashInput = z.infer<typeof linkSettlementCashSchema>;
+
 export const listDebtsQuerySchema = z.object({
   householdId: z.string().uuid().optional(),
   kind: debtKindEnum.optional(),
@@ -38,6 +44,11 @@ export const listDebtsQuerySchema = z.object({
 export type ListDebtsQuery = z.infer<typeof listDebtsQuerySchema>;
 
 export const debtIdParamSchema = z.object({ debtId: z.string().uuid() });
+
+export const settlementParamSchema = z.object({
+  debtId: z.string().uuid(),
+  settlementId: z.string().uuid(),
+});
 
 /**
  * Fastify response schemas. additionalProperties is required: without it

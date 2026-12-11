@@ -78,6 +78,36 @@ test('REC-015 reimbursement settles without becoming income', { skip: !hasDb }, 
     assert.equal(after.availableBalance.toNumber(), 1180);
     const types = (await prisma.transaction.findMany({ where: { householdId: household.id } })).map((t) => t.type);
     assert.deepEqual(types, ['TRANSFER', 'TRANSFER']);
+
+    // Settlement recorded without an account can receive its cash later,
+    // exactly once: linking again must not move the balance twice.
+    const late = await debts.createDebt({
+      householdId: household.id, kind: 'RECEIVABLE', counterparty: 'Colega ficticio', amount: 90,
+    });
+    await debts.settleDebt(late.id, household.id, { amount: 90 });
+    after = await prisma.account.findUniqueOrThrow({ where: { id: account.id } });
+    assert.equal(after.availableBalance.toNumber(), 1180);
+    const lateWithSettlements = await debts.getDebt(late.id, household.id);
+    const settlementId = lateWithSettlements.settlements[0].id;
+    await assert.rejects(
+      () => debts.linkSettlementCash(late.id, settlementId, other.id, { accountId: account.id }),
+      /not found/i,
+    );
+    const linked = await debts.linkSettlementCash(late.id, settlementId, household.id, { accountId: account.id });
+    assert.equal(linked.cashBalanceChange, 90);
+    after = await prisma.account.findUniqueOrThrow({ where: { id: account.id } });
+    assert.equal(after.availableBalance.toNumber(), 1270);
+    await assert.rejects(
+      () => debts.linkSettlementCash(late.id, settlementId, household.id, { accountId: account.id }),
+      /already|linked/i,
+    );
+    after = await prisma.account.findUniqueOrThrow({ where: { id: account.id } });
+    assert.equal(after.availableBalance.toNumber(), 1270);
+    const cashRows = await prisma.transaction.findMany({
+      where: { householdId: household.id, attachmentUrl: { startsWith: 'debt_settle:' } },
+    });
+    assert.equal(cashRows.length, 3);
+    assert.ok(cashRows.every((t) => t.type === 'TRANSFER'));
   } finally {
     await prisma.household.delete({ where: { id: household.id } });
     await prisma.household.delete({ where: { id: other.id } });

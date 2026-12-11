@@ -12,6 +12,7 @@ import { isCustomCategoryName, toCustomCategoryId, toCustomCategoryName } from '
 import { executeRecurringTransaction } from '../recurring-transactions/recurring-transactions.service.js';
 import { applyTransfer, applyAllocation, applyDeallocation, recalculateCreditCardLimit, updateBalanceForNormalTransaction } from '../../shared/services/balance.service.js';
 import { assertInvoicePaymentAmount, isInvoicePayment } from './invoice-payment.js';
+import { isDebtSettlementCash } from '../debts/debts.js';
 import type {
   CreateTransactionInput,
   UpdateTransactionInput,
@@ -731,6 +732,9 @@ export async function updateTransaction(
   if (isInvoicePayment(existingTransaction)) {
     throw new BadRequestError('Invoice payment cannot be edited or deleted directly; undo the payment instead');
   }
+  if (isDebtSettlementCash(existingTransaction)) {
+    throw new BadRequestError('Debt settlement cash cannot be edited directly; it belongs to the settlement');
+  }
 
   // Validate new account if provided (and different from current)
   if (input.accountId && input.accountId !== existingTransaction.accountId) {
@@ -1035,6 +1039,9 @@ export async function deleteTransaction(transactionId: string, householdId: stri
 
   if (!transaction) {
     throw new NotFoundError('Transaction');
+  }
+  if (isDebtSettlementCash(transaction)) {
+    throw new BadRequestError('Debt settlement cash cannot be deleted directly; it belongs to the settlement');
   }
 
   // Delete transaction and revert balance

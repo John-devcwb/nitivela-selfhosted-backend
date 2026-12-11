@@ -3,7 +3,7 @@ import { prisma } from '../../shared/db/prisma.js';
 import { BadRequestError, ConflictError, NotFoundError } from '../../shared/errors/index.js';
 import { remainingAmount, settlementBalanceChange, statusAfterSettlement } from './debts.js';
 import { updateBalanceForNormalTransaction } from '../../shared/services/balance.service.js';
-import type { CreateDebtInput, ListDebtsQuery, SettleDebtInput } from './debts.schema.js';
+import type { CreateDebtInput, LinkSettlementCashInput, ListDebtsQuery, SettleDebtInput } from './debts.schema.js';
 
 /**
  * REC-015 debts/reimbursements. Every query is household-scoped; a debt of
@@ -16,6 +16,50 @@ function present<T extends { amount: Prisma.Decimal; settledAmount: Prisma.Decim
   const amount = debt.amount.toNumber();
   const settledAmount = debt.settledAmount.toNumber();
   return { ...debt, amount, settledAmount, remainingAmount: remainingAmount(amount, settledAmount) };
+}
+
+async function cashAccount(accountId: string, householdId: string) {
+  const account = await prisma.account.findFirst({
+    where: { id: accountId, householdId, isActive: true },
+    select: { id: true, type: true },
+  });
+  if (!account) throw new NotFoundError('Account');
+  if (account.type === 'CREDIT') {
+    throw new BadRequestError('Choose a bank or cash account for the settlement');
+  }
+  return account;
+}
+
+/** TRANSFER cash row for a settlement, balance moved in the same tx. */
+async function createCashMovement(
+  tx: Prisma.TransactionClient,
+  debt: { id: string; householdId: string; kind: 'RECEIVABLE' | 'PAYABLE'; counterparty: string },
+  accountId: string,
+  amount: number,
+  date: Date,
+  notes?: string,
+) {
+  const cash = await tx.transaction.create({
+    data: {
+      householdId: debt.householdId,
+      type: 'TRANSFER',
+      accountId,
+      categoryName: 'TRANSFER',
+      amount: new Prisma.Decimal(amount),
+      description: debt.kind === 'RECEIVABLE'
+        ? `Recebimento de ${debt.counterparty}`
+        : `Pagamento para ${debt.counterparty}`,
+      date,
+      notes,
+      paid: true,
+      attachmentUrl: `debt_settle:${debt.kind}:${debt.id}`,
+    },
+    select: { id: true },
+  });
+  await updateBalanceForNormalTransaction(
+    tx, accountId, settlementBalanceChange(debt.kind, amount, true),
+  );
+  return cash.id;
 }
 
 export async function createDebt(input: CreateDebtInput & { householdId: string }) {
@@ -75,17 +119,7 @@ export async function settleDebt(debtId: string, householdId: string, input: Set
   if (input.accountId && input.transactionId) {
     throw new BadRequestError('Choose an account or link a transaction, not both');
   }
-  let account: { id: string; type: string } | null = null;
-  if (input.accountId) {
-    account = await prisma.account.findFirst({
-      where: { id: input.accountId, householdId, isActive: true },
-      select: { id: true, type: true },
-    });
-    if (!account) throw new NotFoundError('Account');
-    if (account.type === 'CREDIT') {
-      throw new BadRequestError('Choose a bank or cash account for the settlement');
-    }
-  }
+  const account = input.accountId ? await cashAccount(input.accountId, householdId) : null;
   if (input.transactionId) {
     const tx = await prisma.transaction.findFirst({
       where: { id: input.transactionId, householdId },
@@ -111,27 +145,10 @@ export async function settleDebt(debtId: string, householdId: string, input: Set
     });
     if (guard.count !== 1) throw new ConflictError('Debt changed concurrently; retry');
     let transactionId = input.transactionId;
-    const balanceChange = settlementBalanceChange(debt.kind, input.amount, Boolean(account));
     if (account) {
-      const cash = await tx.transaction.create({
-        data: {
-          householdId,
-          type: 'TRANSFER',
-          accountId: account.id,
-          categoryName: 'TRANSFER',
-          amount: new Prisma.Decimal(input.amount),
-          description: debt.kind === 'RECEIVABLE'
-            ? `Recebimento de ${debt.counterparty}`
-            : `Pagamento para ${debt.counterparty}`,
-          date: input.date ?? new Date(),
-          notes: input.notes,
-          paid: true,
-          attachmentUrl: `debt_settle:${debt.kind}:${debtId}`,
-        },
-        select: { id: true },
-      });
-      transactionId = cash.id;
-      await updateBalanceForNormalTransaction(tx, account.id, balanceChange);
+      transactionId = await createCashMovement(
+        tx, debt, account.id, input.amount, input.date ?? new Date(), input.notes,
+      );
     }
     await tx.debtSettlement.create({
       data: {
@@ -148,6 +165,48 @@ export async function settleDebt(debtId: string, householdId: string, input: Set
     ...present(updated),
     cashAccountId: account?.id ?? null,
     cashBalanceChange: settlementBalanceChange(debt.kind, input.amount, Boolean(account)),
+  };
+}
+
+/**
+ * Apply the cash of a settlement recorded without an account (or before
+ * settlements moved cash). The claim is atomic on transactionId being
+ * null, so linking twice cannot move the balance twice.
+ */
+export async function linkSettlementCash(
+  debtId: string,
+  settlementId: string,
+  householdId: string,
+  input: LinkSettlementCashInput,
+) {
+  const debt = await prisma.debt.findFirst({ where: { id: debtId, householdId } });
+  if (!debt) throw new NotFoundError('Debt');
+  const settlement = await prisma.debtSettlement.findFirst({
+    where: { id: settlementId, debtId },
+  });
+  if (!settlement) throw new NotFoundError('Settlement');
+  if (settlement.transactionId) {
+    throw new ConflictError('Settlement already linked to a transaction');
+  }
+  const account = await cashAccount(input.accountId, householdId);
+  const amount = settlement.amount.toNumber();
+  const updated = await prisma.$transaction(async (tx) => {
+    const transactionId = await createCashMovement(
+      tx, debt, account.id, amount, settlement.date, settlement.notes ?? undefined,
+    );
+    const claim = await tx.debtSettlement.updateMany({
+      where: { id: settlementId, debtId, transactionId: null },
+      data: { transactionId },
+    });
+    if (claim.count !== 1) {
+      throw new ConflictError('Settlement already linked to a transaction');
+    }
+    return tx.debt.findFirstOrThrow({ where: { id: debtId, householdId } });
+  });
+  return {
+    ...present(updated),
+    cashAccountId: account.id,
+    cashBalanceChange: settlementBalanceChange(debt.kind, amount, true),
   };
 }
 

@@ -30,3 +30,8 @@ export function settlementBalanceChange(
   if (!hasAccount) return 0;
   return kind === 'RECEIVABLE' ? amount : -amount;
 }
+
+/** Marker on the TRANSFER row a settlement creates. */
+export function isDebtSettlementCash(t: { attachmentUrl?: string | null }): boolean {
+  return t.attachmentUrl?.startsWith('debt_settle:') ?? false;
+}

@@ -8,6 +8,8 @@ import {
 import {
   createDebtSchema,
   settleDebtSchema,
+  linkSettlementCashSchema,
+  settlementParamSchema,
   listDebtsQuerySchema,
   debtIdParamSchema,
   debtResponseSchema,
@@ -120,6 +122,38 @@ export async function debtRoutes(app: FastifyInstance) {
     const householdId = query.householdId || (await ensurePersonalHousehold(request));
     await requireEditor(request, householdId);
     const debt = await debtsService.settleDebt(debtId, householdId, body);
+    return reply.send({ success: true, data: debt });
+  });
+
+
+  app.post<{ Params: { debtId: string; settlementId: string }; Querystring: { householdId?: string } }>(
+    '/:debtId/settlements/:settlementId/cash', {
+    schema: {
+      description: 'Link cash account to a settlement recorded without one (REC-015)',
+      tags: ['Debts'],
+      security: [{ bearerAuth: [] }],
+      params: {
+        type: 'object', required: ['debtId', 'settlementId'],
+        properties: {
+          debtId: { type: 'string', format: 'uuid' },
+          settlementId: { type: 'string', format: 'uuid' },
+        },
+      },
+      querystring: { type: 'object', properties: { householdId: { type: 'string', format: 'uuid' } } },
+      body: {
+        type: 'object',
+        required: ['accountId'],
+        properties: { accountId: { type: 'string', format: 'uuid' } },
+      },
+      response: debtResponseSchema,
+    },
+  }, async (request, reply) => {
+    const { debtId, settlementId } = settlementParamSchema.parse(request.params);
+    const query = listDebtsQuerySchema.parse(request.query);
+    const body = linkSettlementCashSchema.parse(request.body);
+    const householdId = query.householdId || (await ensurePersonalHousehold(request));
+    await requireEditor(request, householdId);
+    const debt = await debtsService.linkSettlementCash(debtId, settlementId, householdId, body);
     return reply.send({ success: true, data: debt });
   });
 
