@@ -232,6 +232,13 @@ export async function userRoutes(app: FastifyInstance) {
               message: { type: 'string' },
             },
           },
+          400: {
+            type: 'object',
+            properties: {
+              success: { type: 'boolean' },
+              error: { type: 'string' },
+            },
+          },
         },
       },
       config: { rateLimit: { max: 5, timeWindow: '1 hour' } },
