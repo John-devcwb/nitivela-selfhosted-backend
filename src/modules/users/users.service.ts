@@ -298,3 +298,37 @@ export async function deleteUser(userId: string): Promise<void> {
 
 
 
+
+/**
+ * LGPD export: everything the user can access, in one JSON document.
+ * No password hash, no join-code hash, no other members' data.
+ */
+export async function exportUserData(userId: string) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: { householdMembers: { select: { householdId: true, role: true } } },
+  });
+  if (!user) throw new NotFoundError('User');
+  const householdIds = user.householdMembers.map((m) => m.householdId);
+  const byHousehold = { householdId: { in: householdIds } };
+  const [households, accounts, categories, transactions, budgets, savingsGoals, recurringTransactions, debts, notifications] =
+    await Promise.all([
+      prisma.household.findMany({ where: { id: { in: householdIds } } }),
+      prisma.account.findMany({ where: byHousehold }),
+      prisma.category.findMany({ where: byHousehold }),
+      prisma.transaction.findMany({ where: byHousehold, orderBy: { date: 'asc' } }),
+      prisma.budget.findMany({ where: byHousehold }),
+      prisma.savingsGoal.findMany({ where: byHousehold }),
+      prisma.recurringTransaction.findMany({ where: byHousehold }),
+      prisma.debt.findMany({ where: byHousehold, include: { settlements: true } }),
+      prisma.notification.findMany({ where: { userId } }),
+    ]);
+  const { localPasswordHash: _hash, householdMembers, ...publicFields } = user;
+  return {
+    exportedAt: new Date().toISOString(),
+    user: publicFields,
+    memberships: householdMembers,
+    households, accounts, categories, transactions, budgets,
+    savingsGoals, recurringTransactions, debts, notifications,
+  };
+}

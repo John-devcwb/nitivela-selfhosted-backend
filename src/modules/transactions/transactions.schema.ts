@@ -46,9 +46,11 @@ export const createTransactionSchema = z.object({
   totalInstallments: z.number().int().positive().optional(),
   // Reserved technical identifiers (invoice_pay:...) are server-generated only;
   // accepting them from clients would let a fake payment settle an invoice.
+  // Only http(s) links: reserved invoice_pay: markers are server-generated,
+  // and script/data schemes must never be stored for later rendering.
   attachmentUrl: z.string().max(500).refine(
-    (val) => !val.startsWith('invoice_pay:'),
-    'attachmentUrl uses a reserved prefix',
+    (val) => /^https?:\/\/[^\s]+$/.test(val),
+    'attachmentUrl must be an http(s) URL',
   ).optional(),
   // Split expense fields (only for EXPENSE transactions in shared households)
   isSplit: z.boolean().optional().default(false),
@@ -135,8 +137,8 @@ export const updateTransactionSchema = z.object({
   installmentNumber: z.number().int().positive().nullable().optional(),
   totalInstallments: z.number().int().positive().nullable().optional(),
   attachmentUrl: z.string().max(500).refine(
-    (val) => !val.startsWith('invoice_pay:'),
-    'attachmentUrl uses a reserved prefix',
+    (val) => /^https?:\/\/[^\s]+$/.test(val),
+    'attachmentUrl must be an http(s) URL',
   ).nullable().optional(),
 });
 

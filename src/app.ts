@@ -6,6 +6,7 @@ import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
 
 import { env, isProduction } from './shared/config/env.js';
+import { LOGGER_REDACT_PATHS } from './shared/config/logger.js';
 import { initializeFirebase } from './shared/config/firebase.js';
 import { prisma, connectDatabase, disconnectDatabase } from './shared/db/prisma.js';
 import { runMigrations } from './shared/db/migrations.js';
@@ -33,8 +34,11 @@ export async function buildApp(): Promise<FastifyInstance> {
   console.log('🔨 Building Fastify application...');
   
   const app = Fastify({
+    // Bounded body: the largest legitimate payload is a 5 MB PDF in base64.
+    bodyLimit: 8 * 1024 * 1024,
     logger: {
       level: isProduction ? 'info' : 'debug',
+      redact: { paths: LOGGER_REDACT_PATHS, censor: '[redacted]' },
       transport: isProduction
         ? undefined
         : {

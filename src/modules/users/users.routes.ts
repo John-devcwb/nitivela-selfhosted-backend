@@ -8,9 +8,11 @@ import {
   getOrCreateReferralCode,
   deleteUser,
   resetUserData,
+  exportUserData,
 } from './users.service.js';
 import { updateUserPreferencesSchema } from './users.schema.js';
 import { getReferralCount } from './referrals.service.js';
+import { toPublicUser, publicUserResponseSchema } from './public-user.js';
 
 export async function userRoutes(app: FastifyInstance) {
   /**
@@ -29,7 +31,7 @@ export async function userRoutes(app: FastifyInstance) {
             type: 'object',
             properties: {
               success: { type: 'boolean' },
-              data: { type: 'object', additionalProperties: true },
+              data: publicUserResponseSchema,
             },
           },
         },
@@ -42,7 +44,7 @@ export async function userRoutes(app: FastifyInstance) {
 
       return reply.send({
         success: true,
-        data: user,
+        data: toPublicUser(user as unknown as Record<string, unknown>),
       });
     }
   );
@@ -71,7 +73,7 @@ export async function userRoutes(app: FastifyInstance) {
             type: 'object',
             properties: {
               success: { type: 'boolean' },
-              data: { type: 'object', additionalProperties: true },
+              data: publicUserResponseSchema,
             },
           },
         },
@@ -87,7 +89,7 @@ export async function userRoutes(app: FastifyInstance) {
 
       return reply.send({
         success: true,
-        data: updated,
+        data: toPublicUser(updated as unknown as Record<string, unknown>),
       });
     }
   );
@@ -137,6 +139,36 @@ export async function userRoutes(app: FastifyInstance) {
     }
   );
 
+
+  // LGPD: export everything the user can access as one JSON download.
+  app.get(
+    '/me/export',
+    {
+      config: { rateLimit: { max: 5, timeWindow: '1 hour' } },
+      schema: {
+        description: 'Export the current user data as JSON',
+        tags: ['Users'],
+        security: [{ bearerAuth: [] }],
+      },
+      preHandler: authMiddleware(),
+    },
+    async (request, reply) => {
+      const authUser = getAuthUser(request);
+      const user = await prisma.user.findUnique({
+        where: { firebaseUid: authUser.uid },
+        select: { id: true },
+      });
+      if (!user) throw new NotFoundError('User');
+      const data = await exportUserData(user.id);
+      reply.header('content-disposition', 'attachment; filename="nitivela-meus-dados.json"');
+      // Decimal values serialize as strings, never as lossy floats.
+      return reply.type('application/json').send(JSON.stringify(
+        { success: true, data },
+        (_key, value) => (value && typeof value === 'object' && value.constructor?.name === 'Decimal' ? value.toString() : value),
+      ));
+    }
+  );
+
   /**
    * POST /users/me/reset
    * Reset user account - delete all data but keep user (for starting fresh)
@@ -158,6 +190,7 @@ export async function userRoutes(app: FastifyInstance) {
           },
         },
       },
+      config: { rateLimit: { max: 5, timeWindow: '1 hour' } },
       preHandler: authMiddleware(),
     },
     async (request, reply) => {
@@ -201,10 +234,16 @@ export async function userRoutes(app: FastifyInstance) {
           },
         },
       },
+      config: { rateLimit: { max: 5, timeWindow: '1 hour' } },
       preHandler: authMiddleware(),
     },
     async (request, reply) => {
       const authUser = getAuthUser(request);
+      // Server-side confirmation: the client must echo the account email.
+      const confirmEmail = (request.body as { confirmEmail?: string } | undefined)?.confirmEmail;
+      if (!confirmEmail || confirmEmail.trim().toLowerCase() !== authUser.email.trim().toLowerCase()) {
+        return reply.code(400).send({ success: false, error: 'Confirmation email does not match' });
+      }
       // Use findUnique instead of upsert for deletion - we don't want to create user if it doesn't exist
       const user = await prisma.user.findUnique({
         where: { firebaseUid: authUser.uid },

@@ -131,8 +131,9 @@ export async function requireHouseholdMember(
   // Check membership
   const membership = await getHouseholdMembership(user.id, householdId);
   if (!membership) {
-    // Return generic "access denied" - don't reveal if household exists
-    throw new ForbiddenError();
+    // Same error as a nonexistent household: cross-household access must
+    // not reveal that the household exists.
+    throw new NotFoundError('Household');
   }
 
   return membership;
