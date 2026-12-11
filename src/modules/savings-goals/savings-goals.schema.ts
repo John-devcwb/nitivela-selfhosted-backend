@@ -57,3 +57,42 @@ export const listSavingsGoalsQuerySchema = z.object({
 
 export type ListSavingsGoalsQuery = z.infer<typeof listSavingsGoalsQuerySchema>;
 
+
+/**
+ * Fastify response schemas with explicit properties: a bare
+ * { type: 'object' } strips every field in serialization.
+ */
+const savingsGoalBody = {
+  type: 'object',
+  properties: {
+    id: { type: 'string' },
+    householdId: { type: 'string' },
+    accountId: { type: 'string', nullable: true },
+    name: { type: 'string' },
+    targetAmount: { anyOf: [{ type: 'number' }, { type: 'string' }] },
+    currentAmount: { anyOf: [{ type: 'number' }, { type: 'string' }] },
+    targetDate: { type: 'string', nullable: true },
+    createdAt: { type: 'string' },
+    updatedAt: { type: 'string' },
+    remaining: { type: 'number' },
+    percentage: { type: 'number' },
+    isCompleted: { type: 'boolean' },
+    deleted: { type: 'boolean' },
+  },
+} as const;
+
+function savingsGoalDataResponse(data: unknown) {
+  return {
+    type: 'object',
+    properties: { success: { type: 'boolean' }, data },
+  } as const;
+}
+
+export const savingsGoalResponseSchema = {
+  200: savingsGoalDataResponse(savingsGoalBody),
+  201: savingsGoalDataResponse(savingsGoalBody),
+} as const;
+
+export const savingsGoalListResponseSchema = {
+  200: savingsGoalDataResponse({ type: 'array', items: savingsGoalBody }),
+} as const;

@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { authMiddleware } from '../../shared/middleware/auth.middleware.js';
-import { createFeedbackSchema } from './feedback.schema.js';
+import { createFeedbackSchema, feedbackResponseSchema } from './feedback.schema.js';
 import * as feedbackService from './feedback.service.js';
 
 export async function feedbackRoutes(app: FastifyInstance) {
@@ -38,13 +38,7 @@ export async function feedbackRoutes(app: FastifyInstance) {
             },
           },
         },
-        201: {
-          type: 'object',
-          properties: {
-            success: { type: 'boolean' },
-            data: { type: 'object' },
-          },
-        },
+        201: feedbackResponseSchema[201],
       },
     },
   }, async (request, reply) => {

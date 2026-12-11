@@ -12,6 +12,11 @@ import {
   recurringTransactionIdParamSchema,
   listRecurringTransactionsQuerySchema,
   recurringProjectionsQuerySchema,
+  recurringResponseSchema,
+  recurringListResponseSchema,
+  recurringProjectionListResponseSchema,
+  recurringDeletedResponseSchema,
+  recurringExecuteResponseSchema,
 } from './recurring-transactions.schema.js';
 import { parseProjectionRange } from './projections.js';
 import { BadRequestError } from '../../shared/errors/index.js';
@@ -37,18 +42,7 @@ export async function recurringTransactionRoutes(app: FastifyInstance) {
           householdId: { type: 'string', format: 'uuid' },
         },
       },
-      response: {
-        200: {
-          type: 'object',
-          properties: {
-            success: { type: 'boolean' },
-            data: { 
-              type: 'array', 
-              items: { type: 'object', additionalProperties: true } 
-            },
-          },
-        },
-      },
+      response: recurringListResponseSchema,
     },
   }, async (request, reply) => {
     const query = listRecurringTransactionsQuerySchema.parse(request.query);
@@ -84,18 +78,7 @@ export async function recurringTransactionRoutes(app: FastifyInstance) {
           householdId: { type: 'string', format: 'uuid' },
         },
       },
-      response: {
-        200: {
-          type: 'object',
-          properties: {
-            success: { type: 'boolean' },
-            data: { 
-              type: 'array', 
-              items: { type: 'object', additionalProperties: true } 
-            },
-          },
-        },
-      },
+      response: recurringListResponseSchema,
     },
   }, async (request, reply) => {
     const query = listRecurringTransactionsQuerySchema
@@ -136,18 +119,7 @@ export async function recurringTransactionRoutes(app: FastifyInstance) {
           to: { type: 'string', format: 'date' },
         },
       },
-      response: {
-        200: {
-          type: 'object',
-          properties: {
-            success: { type: 'boolean' },
-            data: {
-              type: 'array',
-              items: { type: 'object', additionalProperties: true }
-            },
-          },
-        },
-      },
+      response: recurringProjectionListResponseSchema,
     },
   }, async (request, reply) => {
     const query = recurringProjectionsQuerySchema.parse(request.query);
@@ -182,15 +154,7 @@ export async function recurringTransactionRoutes(app: FastifyInstance) {
           frequency: { type: 'string' },
         },
       },
-      response: {
-        201: {
-          type: 'object',
-          properties: {
-            success: { type: 'boolean' },
-            data: { type: 'object' },
-          },
-        },
-      },
+      response: recurringResponseSchema,
     },
   }, async (request, reply) => {
     const input = createRecurringTransactionSchema.parse(request.body);
@@ -230,15 +194,7 @@ export async function recurringTransactionRoutes(app: FastifyInstance) {
             recurringId: { type: 'string', format: 'uuid' },
           },
         },
-        response: {
-          200: {
-            type: 'object',
-            properties: {
-              success: { type: 'boolean' },
-              data: { type: 'object' },
-            },
-          },
-        },
+        response: recurringResponseSchema,
       },
     },
     async (request, reply) => {
@@ -276,15 +232,7 @@ export async function recurringTransactionRoutes(app: FastifyInstance) {
             recurringId: { type: 'string', format: 'uuid' },
           },
         },
-        response: {
-          200: {
-            type: 'object',
-            properties: {
-              success: { type: 'boolean' },
-              data: { type: 'object' },
-            },
-          },
-        },
+        response: recurringResponseSchema,
       },
     },
     async (request, reply) => {
@@ -329,15 +277,7 @@ export async function recurringTransactionRoutes(app: FastifyInstance) {
             recurringId: { type: 'string', format: 'uuid' },
           },
         },
-        response: {
-          200: {
-            type: 'object',
-            properties: {
-              success: { type: 'boolean' },
-              data: { type: 'object' },
-            },
-          },
-        },
+        response: recurringDeletedResponseSchema,
       },
     },
     async (request, reply) => {
@@ -380,15 +320,7 @@ export async function recurringTransactionRoutes(app: FastifyInstance) {
             recurringId: { type: 'string', format: 'uuid' },
           },
         },
-        response: {
-          201: {
-            type: 'object',
-            properties: {
-              success: { type: 'boolean' },
-              data: { type: 'object' },
-            },
-          },
-        },
+        response: recurringExecuteResponseSchema,
       },
     },
     async (request, reply) => {

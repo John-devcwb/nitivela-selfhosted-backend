@@ -9,3 +9,26 @@ export const createFeedbackSchema = z.object({
 });
 
 export type CreateFeedbackInput = z.infer<typeof createFeedbackSchema>;
+
+/**
+ * Fastify response schema with explicit properties: a bare
+ * { type: 'object' } strips every field in serialization.
+ */
+export const feedbackResponseSchema = {
+  201: {
+    type: 'object',
+    properties: {
+      success: { type: 'boolean' },
+      data: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          email: { type: 'string' },
+          score: { type: 'number' },
+          feedbackContent: { type: 'string', nullable: true },
+          createdAt: { type: 'string' },
+        },
+      },
+    },
+  },
+} as const;

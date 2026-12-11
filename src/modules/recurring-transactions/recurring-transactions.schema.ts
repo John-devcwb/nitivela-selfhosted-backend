@@ -95,3 +95,160 @@ export type ExecuteRecurringTransactionInput = z.infer<
   typeof executeRecurringTransactionSchema
 >;
 
+
+/**
+ * Fastify response schemas with explicit properties: a bare
+ * { type: 'object' } strips every field, and additionalProperties: true
+ * would let account balances and other extras through.
+ */
+const recurringBody = {
+  type: 'object',
+  properties: {
+    id: { type: 'string' },
+    householdId: { type: 'string' },
+    accountId: { type: 'string' },
+    categoryName: { type: 'string' },
+    amount: { anyOf: [{ type: 'number' }, { type: 'string' }] },
+    description: { type: 'string', nullable: true },
+    frequency: { type: 'string' },
+    startDate: { type: 'string' },
+    endDate: { type: 'string', nullable: true },
+    nextRunAt: { type: 'string' },
+    lastRunDate: { type: 'string', nullable: true },
+    isActive: { type: 'boolean' },
+    createdAt: { type: 'string' },
+    updatedAt: { type: 'string' },
+    account: {
+      type: 'object',
+      nullable: true,
+      properties: {
+        id: { type: 'string' },
+        name: { type: 'string' },
+        type: { type: 'string' },
+      },
+    },
+  },
+} as const;
+
+function recurringDataResponse(data: unknown) {
+  return {
+    type: 'object',
+    properties: { success: { type: 'boolean' }, data },
+  } as const;
+}
+
+export const recurringResponseSchema = {
+  200: recurringDataResponse(recurringBody),
+  201: recurringDataResponse(recurringBody),
+} as const;
+
+export const recurringListResponseSchema = {
+  200: recurringDataResponse({ type: 'array', items: recurringBody }),
+} as const;
+
+export const recurringProjectionListResponseSchema = {
+  200: recurringDataResponse({
+    type: 'array',
+    items: {
+      type: 'object',
+      properties: {
+        id: { type: 'string' },
+        projected: { type: 'boolean' },
+        isNext: { type: 'boolean' },
+        recurringTransactionId: { type: 'string' },
+        date: { type: 'string' },
+        type: { type: 'string', enum: ['INCOME', 'EXPENSE'] },
+        amount: { type: 'number' },
+        categoryName: { type: 'string' },
+        description: { type: 'string', nullable: true },
+        accountId: { type: 'string' },
+        account: {
+          type: 'object',
+          nullable: true,
+          properties: {
+            id: { type: 'string' },
+            name: { type: 'string' },
+            type: { type: 'string' },
+          },
+        },
+        frequency: { type: 'string' },
+      },
+    },
+  }),
+} as const;
+
+export const recurringDeletedResponseSchema = {
+  200: recurringDataResponse({
+    type: 'object',
+    properties: { deleted: { type: 'boolean' } },
+  }),
+} as const;
+
+export const recurringExecuteResponseSchema = {
+  200: recurringDataResponse({
+    type: 'object',
+    properties: {
+      transaction: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          householdId: { type: 'string' },
+          type: { type: 'string' },
+          accountId: { type: 'string', nullable: true },
+          categoryName: { type: 'string', nullable: true },
+          amount: { anyOf: [{ type: 'number' }, { type: 'string' }] },
+          description: { type: 'string', nullable: true },
+          date: { type: 'string' },
+          notes: { type: 'string', nullable: true },
+          paid: { type: 'boolean' },
+          recurringTransactionId: { type: 'string', nullable: true },
+          createdAt: { type: 'string' },
+          updatedAt: { type: 'string' },
+          account: {
+            type: 'object',
+            nullable: true,
+            properties: {
+              id: { type: 'string' },
+              name: { type: 'string' },
+              type: { type: 'string' },
+            },
+          },
+        },
+      },
+      nextRunAt: { type: 'string' },
+    },
+  }),
+  201: recurringDataResponse({
+    type: 'object',
+    properties: {
+      transaction: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          householdId: { type: 'string' },
+          type: { type: 'string' },
+          accountId: { type: 'string', nullable: true },
+          categoryName: { type: 'string', nullable: true },
+          amount: { anyOf: [{ type: 'number' }, { type: 'string' }] },
+          description: { type: 'string', nullable: true },
+          date: { type: 'string' },
+          notes: { type: 'string', nullable: true },
+          paid: { type: 'boolean' },
+          recurringTransactionId: { type: 'string', nullable: true },
+          createdAt: { type: 'string' },
+          updatedAt: { type: 'string' },
+          account: {
+            type: 'object',
+            nullable: true,
+            properties: {
+              id: { type: 'string' },
+              name: { type: 'string' },
+              type: { type: 'string' },
+            },
+          },
+        },
+      },
+      nextRunAt: { type: 'string' },
+    },
+  }),
+} as const;

@@ -17,6 +17,15 @@ import {
   memberIdParamSchema,
   createJoinCodeSchema,
   joinCodeIdParamSchema,
+  householdResponseSchema,
+  householdListResponseSchema,
+  householdMemberResponseSchema,
+  householdMemberListResponseSchema,
+  householdInviteResponseSchema,
+  householdInviteListResponseSchema,
+  joinCodeResponseSchema,
+  joinCodePreviewResponseSchema,
+  joinCodeRedeemResponseSchema,
 } from './households.schema.js';
 import * as householdsService from './households.service.js';
 import * as joinCodesService from './join-codes.service.js';
@@ -35,31 +44,7 @@ export async function householdRoutes(app: FastifyInstance) {
       description: 'List all households the user is a member of',
       tags: ['Households'],
       security: [{ bearerAuth: [] }],
-      response: {
-        200: {
-          type: 'object',
-          properties: {
-            success: { type: 'boolean' },
-            data: {
-              type: 'array',
-              items: {
-                type: 'object',
-                properties: {
-                  id: { type: 'string', format: 'uuid' },
-                  name: { type: 'string' },
-                  role: { type: 'string', enum: ['OWNER', 'EDITOR', 'VIEWER'] },
-                  createdAt: { type: 'string', format: 'date-time' },
-                  updatedAt: { type: 'string', format: 'date-time' },
-                  joinedAt: { type: 'string', format: 'date-time' },
-                },
-                // IMPORTANT: without declaring properties (or allowing additionalProperties),
-                // Fastify's serializer may strip fields and return `{}` objects.
-                additionalProperties: true,
-              },
-            },
-          },
-        },
-      },
+      response: householdListResponseSchema,
     },
   }, async (request, reply) => {
     const authUser = getAuthUser(request);
@@ -89,15 +74,7 @@ export async function householdRoutes(app: FastifyInstance) {
           name: { type: 'string', minLength: 1, maxLength: 100 },
         },
       },
-      response: {
-        201: {
-          type: 'object',
-          properties: {
-            success: { type: 'boolean' },
-            data: { type: 'object' },
-          },
-        },
-      },
+      response: householdResponseSchema,
     },
   }, async (request, reply) => {
     const authUser = getAuthUser(request);
@@ -130,15 +107,7 @@ export async function householdRoutes(app: FastifyInstance) {
             householdId: { type: 'string', format: 'uuid' },
           },
         },
-        response: {
-          200: {
-            type: 'object',
-            properties: {
-              success: { type: 'boolean' },
-              data: { type: 'object' },
-            },
-          },
-        },
+        response: householdResponseSchema,
       },
     },
     async (request, reply) => {
@@ -178,15 +147,7 @@ export async function householdRoutes(app: FastifyInstance) {
             name: { type: 'string', minLength: 1, maxLength: 100 },
           },
         },
-        response: {
-          200: {
-            type: 'object',
-            properties: {
-              success: { type: 'boolean' },
-              data: { type: 'object' },
-            },
-          },
-        },
+        response: householdResponseSchema,
       },
     },
     async (request, reply) => {
@@ -293,49 +254,7 @@ export async function householdRoutes(app: FastifyInstance) {
             householdId: { type: 'string', format: 'uuid' },
           },
         },
-        response: {
-          200: {
-            type: 'object',
-            properties: {
-              success: { type: 'boolean' },
-              data: {
-                type: 'array',
-                items: {
-                  type: 'object',
-                    properties: {
-                      id: { type: 'string', format: 'uuid' },
-                      householdId: { type: 'string', format: 'uuid' },
-                      userId: { type: 'string', format: 'uuid' },
-                      role: { type: 'string', enum: ['OWNER', 'EDITOR', 'VIEWER'] },
-                      allowPersonalAccountAccess: { type: 'boolean' },
-                      sharedAccountIds: { 
-                        oneOf: [
-                          { type: 'array', items: { type: 'string', format: 'uuid' } },
-                          { type: 'null' },
-                        ],
-                      },
-                      createdAt: { type: 'string', format: 'date-time' },
-                      updatedAt: { type: 'string', format: 'date-time' },
-                      // Relation: user
-                      user: {
-                        type: 'object',
-                        properties: {
-                          id: { type: 'string', format: 'uuid' },
-                          email: { type: 'string' },
-                          displayName: { type: 'string', nullable: true },
-                          createdAt: { type: 'string', format: 'date-time' },
-                        },
-                        additionalProperties: true,
-                      },
-                    },
-                    // IMPORTANT: without declaring properties (or allowing additionalProperties),
-                    // Fastify's serializer may strip fields and return `{}` objects.
-                    additionalProperties: true,
-                },
-              },
-            },
-          },
-        },
+        response: householdMemberListResponseSchema,
       },
     },
     async (request, reply) => {
@@ -377,15 +296,7 @@ export async function householdRoutes(app: FastifyInstance) {
             role: { type: 'string', enum: ['EDITOR', 'VIEWER'] },
           },
         },
-        response: {
-          201: {
-            type: 'object',
-            properties: {
-              success: { type: 'boolean' },
-              data: { type: 'object' },
-            },
-          },
-        },
+        response: householdInviteResponseSchema,
       },
     },
     async (request, reply) => {
@@ -431,15 +342,7 @@ export async function householdRoutes(app: FastifyInstance) {
             role: { type: 'string', enum: ['EDITOR', 'VIEWER'] },
           },
         },
-        response: {
-          200: {
-            type: 'object',
-            properties: {
-              success: { type: 'boolean' },
-              data: { type: 'object' },
-            },
-          },
-        },
+        response: householdMemberResponseSchema,
       },
     },
     async (request, reply) => {
@@ -482,15 +385,7 @@ export async function householdRoutes(app: FastifyInstance) {
             allowPersonalAccountAccess: { type: 'boolean' },
           },
         },
-        response: {
-          200: {
-            type: 'object',
-            properties: {
-              success: { type: 'boolean' },
-              data: { type: 'object', additionalProperties: true },
-            },
-          },
-        },
+        response: householdMemberResponseSchema,
       },
     },
     async (request, reply) => {
@@ -545,15 +440,7 @@ export async function householdRoutes(app: FastifyInstance) {
             },
           },
         },
-        response: {
-          200: {
-            type: 'object',
-            properties: {
-              success: { type: 'boolean' },
-              data: { type: 'object', additionalProperties: true },
-            },
-          },
-        },
+        response: householdMemberResponseSchema,
       },
     },
     async (request, reply) => {
@@ -676,7 +563,7 @@ export async function householdRoutes(app: FastifyInstance) {
   /** GET /households/:householdId/join-codes/active (OWNER only, code never returned) */
   app.get<{ Params: { householdId: string } }>(
     '/:householdId/join-codes/active',
-    { schema: { description: 'Active join code metadata (OWNER only)', tags: ['Households'], security: [{ bearerAuth: [] }] } },
+    { schema: { description: 'Active join code metadata (OWNER only)', tags: ['Households'], security: [{ bearerAuth: [] }], response: joinCodeResponseSchema } },
     async (request, reply) => {
       const { householdId } = householdIdParamSchema.parse(request.params);
       await requireOwner(request, householdId);
@@ -695,6 +582,7 @@ export async function householdRoutes(app: FastifyInstance) {
         tags: ['Households'],
         security: [{ bearerAuth: [] }],
         body: { type: 'object', properties: { role: { type: 'string', enum: ['EDITOR', 'VIEWER'] } } },
+        response: joinCodeResponseSchema,
       },
     },
     async (request, reply) => {
@@ -725,7 +613,7 @@ export async function householdRoutes(app: FastifyInstance) {
     '/join/:code',
     {
       config: { rateLimit: JOIN_CODE_RATE_LIMITS.preview },
-      schema: { description: 'Preview a join code', tags: ['Households'], security: [{ bearerAuth: [] }] },
+      schema: { description: 'Preview a join code', tags: ['Households'], security: [{ bearerAuth: [] }], response: joinCodePreviewResponseSchema },
     },
     async (request, reply) => {
       const authUser = getAuthUser(request);
@@ -740,7 +628,7 @@ export async function householdRoutes(app: FastifyInstance) {
     '/join/:code',
     {
       config: { rateLimit: JOIN_CODE_RATE_LIMITS.redeem },
-      schema: { description: 'Redeem a join code', tags: ['Households'], security: [{ bearerAuth: [] }] },
+      schema: { description: 'Redeem a join code', tags: ['Households'], security: [{ bearerAuth: [] }], response: joinCodeRedeemResponseSchema },
     },
     async (request, reply) => {
       const authUser = getAuthUser(request);
@@ -765,54 +653,7 @@ export async function householdRoutes(app: FastifyInstance) {
         description: 'Get pending invites for the current user',
         tags: ['Households'],
         security: [{ bearerAuth: [] }],
-        response: {
-          200: {
-            type: 'object',
-            properties: {
-              success: { type: 'boolean' },
-              data: {
-                type: 'array',
-                items: {
-                  type: 'object',
-                  properties: {
-                    id: { type: 'string', format: 'uuid' },
-                    householdId: { type: 'string', format: 'uuid' },
-                    inviterId: { type: 'string', format: 'uuid' },
-                    inviteeId: { type: 'string', format: 'uuid', nullable: true },
-                    email: { type: 'string' },
-                    role: { type: 'string', enum: ['OWNER', 'EDITOR', 'VIEWER'] },
-                    status: { type: 'string', enum: ['PENDING', 'ACCEPTED', 'REJECTED', 'EXPIRED'] },
-                    expiresAt: { type: 'string', format: 'date-time' },
-                    createdAt: { type: 'string', format: 'date-time' },
-                    updatedAt: { type: 'string', format: 'date-time' },
-                    acceptedAt: { type: 'string', format: 'date-time', nullable: true },
-                    rejectedAt: { type: 'string', format: 'date-time', nullable: true },
-                    // Relations
-                    household: {
-                      type: 'object',
-                      properties: {
-                        id: { type: 'string', format: 'uuid' },
-                        name: { type: 'string' },
-                        createdAt: { type: 'string', format: 'date-time' },
-                      },
-                      additionalProperties: true,
-                    },
-                    inviter: {
-                      type: 'object',
-                      properties: {
-                        id: { type: 'string', format: 'uuid' },
-                        email: { type: 'string' },
-                        displayName: { type: 'string', nullable: true },
-                      },
-                      additionalProperties: true,
-                    },
-                  },
-                  additionalProperties: true,
-                },
-              },
-            },
-          },
-        },
+        response: householdInviteListResponseSchema,
       },
     },
     async (request, reply) => {
@@ -846,15 +687,7 @@ export async function householdRoutes(app: FastifyInstance) {
             inviteId: { type: 'string', format: 'uuid' },
           },
         },
-        response: {
-          200: {
-            type: 'object',
-            properties: {
-              success: { type: 'boolean' },
-              data: { type: 'object' },
-            },
-          },
-        },
+        response: householdMemberResponseSchema,
       },
     },
     async (request, reply) => {
@@ -932,66 +765,7 @@ export async function householdRoutes(app: FastifyInstance) {
             householdId: { type: 'string', format: 'uuid' },
           },
         },
-        response: {
-          200: {
-            type: 'object',
-            properties: {
-              success: { type: 'boolean' },
-              data: {
-                type: 'array',
-                items: {
-                  type: 'object',
-                  properties: {
-                    id: { type: 'string', format: 'uuid' },
-                    householdId: { type: 'string', format: 'uuid' },
-                    inviterId: { type: 'string', format: 'uuid' },
-                    inviteeId: { type: 'string', format: 'uuid', nullable: true },
-                    email: { type: 'string' },
-                    role: { type: 'string', enum: ['OWNER', 'EDITOR', 'VIEWER'] },
-                    status: { type: 'string', enum: ['PENDING', 'ACCEPTED', 'REJECTED', 'EXPIRED'] },
-                    expiresAt: { type: 'string', format: 'date-time' },
-                    createdAt: { type: 'string', format: 'date-time' },
-                    updatedAt: { type: 'string', format: 'date-time' },
-                    acceptedAt: { type: 'string', format: 'date-time', nullable: true },
-                    rejectedAt: { type: 'string', format: 'date-time', nullable: true },
-                    // Relations (for getHouseholdInvites - includes invitee)
-                    household: {
-                      type: 'object',
-                      nullable: true,
-                      properties: {
-                        id: { type: 'string', format: 'uuid' },
-                        name: { type: 'string' },
-                        createdAt: { type: 'string', format: 'date-time' },
-                      },
-                      additionalProperties: true,
-                    },
-                    inviter: {
-                      type: 'object',
-                      nullable: true,
-                      properties: {
-                        id: { type: 'string', format: 'uuid' },
-                        email: { type: 'string' },
-                        displayName: { type: 'string', nullable: true },
-                      },
-                      additionalProperties: true,
-                    },
-                    invitee: {
-                      type: 'object',
-                      nullable: true,
-                      properties: {
-                        id: { type: 'string', format: 'uuid' },
-                        email: { type: 'string' },
-                        displayName: { type: 'string', nullable: true },
-                      },
-                      additionalProperties: true,
-                    },
-                  },
-                  additionalProperties: true,
-                },
-              },
-            },
-          },
-        },
+        response: householdInviteListResponseSchema,
       },
     },
     async (request, reply) => {

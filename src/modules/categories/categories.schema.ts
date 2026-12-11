@@ -71,3 +71,47 @@ export const suggestCategorySchema = z.object({
   type: categoryTypeEnum,
 });
 export type SuggestCategoryInput = z.infer<typeof suggestCategorySchema>;
+
+/**
+ * Fastify response schemas with explicit properties: a bare
+ * { type: 'object' } strips every field in serialization.
+ */
+const categoryBody = {
+  type: 'object',
+  properties: {
+    id: { type: 'string' },
+    householdId: { type: 'string' },
+    name: { type: 'string' },
+    type: { type: 'string', enum: ['INCOME', 'EXPENSE'] },
+    color: { type: 'string', nullable: true },
+    icon: { type: 'string', nullable: true },
+    isSystem: { type: 'boolean' },
+  },
+} as const;
+
+function categoryDataResponse(data: unknown) {
+  return {
+    type: 'object',
+    properties: { success: { type: 'boolean' }, data },
+  } as const;
+}
+
+export const categoryResponseSchema = {
+  200: categoryDataResponse(categoryBody),
+} as const;
+
+export const categoryListResponseSchema = {
+  200: categoryDataResponse({ type: 'array', items: categoryBody }),
+} as const;
+
+export const categorySuggestResponseSchema = {
+  200: categoryDataResponse({
+    type: 'object',
+    nullable: true,
+    properties: {
+      categoryName: { type: 'string' },
+      basis: { type: 'string' },
+      support: { type: 'number' },
+    },
+  }),
+} as const;

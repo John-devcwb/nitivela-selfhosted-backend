@@ -23,6 +23,9 @@ import {
   listCategoriesQuerySchema,
   categoryStatsQuerySchema,
   suggestCategorySchema,
+  categoryResponseSchema,
+  categoryListResponseSchema,
+  categorySuggestResponseSchema,
 } from './categories.schema.js';
 import * as categoriesService from './categories.service.js';
 import { resolveCategoryStatsTarget } from './stats.js';
@@ -48,28 +51,7 @@ export async function categoryRoutes(app: FastifyInstance) {
           type: { type: 'string', enum: ['INCOME', 'EXPENSE'] },
         },
       },
-      response: {
-        200: {
-          type: 'object',
-          properties: {
-            success: { type: 'boolean' },
-            data: {
-              type: 'array',
-              items: {
-                type: 'object',
-                properties: {
-                  id: { type: 'string' },
-                  name: { type: 'string' },
-                  type: { type: 'string' },
-                  color: { type: 'string' },
-                  icon: { type: 'string', nullable: true },
-                  isSystem: { type: 'boolean' },
-                },
-              },
-            },
-          },
-        },
-      },
+      response: categoryListResponseSchema,
     },
   }, async (request, reply) => {
     const query = listCategoriesQuerySchema.parse(request.query);
@@ -122,7 +104,7 @@ export async function categoryRoutes(app: FastifyInstance) {
       tags: ['Categories'],
       security: [{ bearerAuth: [] }],
       params: { type: 'object', required: ['id'], properties: { id: { type: 'string' } } },
-      response: { 200: { type: 'object', properties: { success: { type: 'boolean' }, data: { type: 'object' } } } },
+      response: categoryResponseSchema,
     },
   }, async (request, reply) => {
     const { id } = request.params;
@@ -245,7 +227,7 @@ export async function categoryRoutes(app: FastifyInstance) {
           type: { type: 'string', enum: ['INCOME', 'EXPENSE'] },
         },
       },
-      response: { 200: { type: 'object', properties: { success: { type: 'boolean' }, data: { type: 'object', nullable: true } } } },
+      response: categorySuggestResponseSchema,
     },
   }, async (request, reply) => {
     const body = suggestCategorySchema.parse(request.body);
@@ -275,7 +257,7 @@ export async function categoryRoutes(app: FastifyInstance) {
         },
         required: ['name', 'type'],
       },
-      response: { 200: { type: 'object', properties: { success: { type: 'boolean' }, data: { type: 'object' } } } },
+      response: categoryResponseSchema,
     },
   }, async (request, reply) => {
     const body = createCategorySchema.parse(request.body);
@@ -307,7 +289,7 @@ export async function categoryRoutes(app: FastifyInstance) {
       security: [{ bearerAuth: [] }],
       params: { type: 'object', required: ['categoryId'], properties: { categoryId: { type: 'string', format: 'uuid' } } },
       body: { type: 'object', properties: { name: { type: 'string' }, icon: { type: 'string', nullable: true }, color: { type: 'string', nullable: true } } },
-      response: { 200: { type: 'object', properties: { success: { type: 'boolean' }, data: { type: 'object' } } } },
+      response: categoryResponseSchema,
     },
   }, async (request, reply) => {
     const { categoryId } = categoryIdParamSchema.parse(request.params);

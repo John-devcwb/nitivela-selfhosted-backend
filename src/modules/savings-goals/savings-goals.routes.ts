@@ -11,6 +11,8 @@ import {
   addToSavingsGoalSchema,
   savingsGoalIdParamSchema,
   listSavingsGoalsQuerySchema,
+  savingsGoalResponseSchema,
+  savingsGoalListResponseSchema,
 } from './savings-goals.schema.js';
 import * as savingsGoalsService from './savings-goals.service.js';
 
@@ -34,15 +36,7 @@ export async function savingsGoalRoutes(app: FastifyInstance) {
           householdId: { type: 'string', format: 'uuid' },
         },
       },
-      response: {
-        200: {
-          type: 'object',
-          properties: {
-            success: { type: 'boolean' },
-            data: { type: 'array', items: { type: 'object', additionalProperties: true } },
-          },
-        },
-      },
+      response: savingsGoalListResponseSchema,
     },
   }, async (request, reply) => {
     const query = listSavingsGoalsQuerySchema.parse(request.query);
@@ -77,15 +71,7 @@ export async function savingsGoalRoutes(app: FastifyInstance) {
           targetAmount: { type: 'number' },
         },
       },
-      response: {
-        201: {
-          type: 'object',
-          properties: {
-            success: { type: 'boolean' },
-            data: { type: 'object' },
-          },
-        },
-      },
+      response: savingsGoalResponseSchema,
     },
   }, async (request, reply) => {
     const input = createSavingsGoalSchema.parse(request.body);
@@ -125,15 +111,7 @@ export async function savingsGoalRoutes(app: FastifyInstance) {
             goalId: { type: 'string', format: 'uuid' },
           },
         },
-        response: {
-          200: {
-            type: 'object',
-            properties: {
-              success: { type: 'boolean' },
-              data: { type: 'object', additionalProperties: true },
-            },
-          },
-        },
+        response: savingsGoalResponseSchema,
       },
     },
     async (request, reply) => {
@@ -168,15 +146,7 @@ export async function savingsGoalRoutes(app: FastifyInstance) {
             goalId: { type: 'string', format: 'uuid' },
           },
         },
-        response: {
-          200: {
-            type: 'object',
-            properties: {
-              success: { type: 'boolean' },
-              data: { type: 'object', additionalProperties: true },
-            },
-          },
-        },
+        response: savingsGoalResponseSchema,
       },
     },
     async (request, reply) => {
@@ -220,15 +190,7 @@ export async function savingsGoalRoutes(app: FastifyInstance) {
             amount: { type: 'number' },
           },
         },
-        response: {
-          200: {
-            type: 'object',
-            properties: {
-              success: { type: 'boolean' },
-              data: { type: 'object', additionalProperties: true },
-            },
-          },
-        },
+        response: savingsGoalResponseSchema,
       },
     },
     async (request, reply) => {
@@ -270,15 +232,7 @@ export async function savingsGoalRoutes(app: FastifyInstance) {
             goalId: { type: 'string', format: 'uuid' },
           },
         },
-        response: {
-          200: {
-            type: 'object',
-            properties: {
-              success: { type: 'boolean' },
-              data: { type: 'object', additionalProperties: true },
-            },
-          },
-        },
+        response: savingsGoalResponseSchema,
       },
     },
     async (request, reply) => {
