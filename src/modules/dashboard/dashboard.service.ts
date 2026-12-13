@@ -2,7 +2,7 @@ import { prisma } from '../../shared/db/prisma.js';
 import { parseMonthFilter } from '../../shared/utils/pagination.js';
 import { dashboardPeriod } from './dashboard-period.js';
 export { dashboardPeriod };
-import { isInvoicePayment } from '../transactions/invoice-payment.js';
+import { isCashMovementMarker } from '../transactions/invoice-payment.js';
 import { TransactionType, CategoryType, GENERAL_BUDGET_CATEGORY, getCategoriesByType } from '../../shared/enums/index.js';
 import type {
   DashboardOverviewQuery,
@@ -158,14 +158,16 @@ function calculateSummary(
   let totalExpense = 0;
 
   for (const t of transactions) {
-    // Exclude transfers and allocations
+    const amount = typeof t.amount === 'number' ? t.amount : t.amount.toNumber();
+    // Decisao de John em 13/12/2026: reembolso recebido conta como renda
+    // e divida paga conta como despesa, identificaveis pela baixa.
+    const marker = t.attachmentUrl ?? '';
+    if (marker.startsWith('debt_settle:RECEIVABLE:')) { totalIncome += Math.abs(amount); continue; }
+    if (marker.startsWith('debt_settle:PAYABLE:')) { totalExpense += Math.abs(amount); continue; }
     if (t.type === TransactionType.TRANSFER || t.type === TransactionType.ALLOCATION) {
       continue;
     }
-
-    if (isInvoicePayment(t)) continue;
-
-    const amount = typeof t.amount === 'number' ? t.amount : t.amount.toNumber();
+    if (isCashMovementMarker(t)) continue;
 
     if (t.type === TransactionType.INCOME) {
       totalIncome += amount;
@@ -295,7 +297,7 @@ function calculateCategoryBreakdown(
   for (const t of transactions) {
     if (!t.categoryName) continue;
     if (t.type === TransactionType.TRANSFER || t.type === TransactionType.ALLOCATION) continue;
-    if (isInvoicePayment(t)) continue;
+    if (isCashMovementMarker(t)) continue;
 
     const amount = typeof t.amount === 'number' ? t.amount : t.amount.toNumber();
     
@@ -362,10 +364,12 @@ async function getMonthlyAggregates(
     let expense = 0;
 
     for (const t of transactions) {
-      if (t.type === TransactionType.TRANSFER || t.type === TransactionType.ALLOCATION) continue;
-      if (isInvoicePayment(t)) continue;
-
       const amount = t.amount.toNumber();
+      const marker = t.attachmentUrl ?? '';
+      if (marker.startsWith('debt_settle:RECEIVABLE:')) { income += Math.abs(amount); continue; }
+      if (marker.startsWith('debt_settle:PAYABLE:')) { expense += Math.abs(amount); continue; }
+      if (t.type === TransactionType.TRANSFER || t.type === TransactionType.ALLOCATION) continue;
+      if (isCashMovementMarker(t)) continue;
       if (t.type === TransactionType.INCOME) {
         income += amount;
       } else if (t.type === TransactionType.EXPENSE) {
@@ -441,8 +445,9 @@ function calculateFixedVsVariable(
   let variable = 0;
 
   for (const t of transactions) {
-    if (t.type !== TransactionType.EXPENSE) continue;
-    if (isInvoicePayment(t)) continue;
+    const isDebtPaid = (t.attachmentUrl ?? '').startsWith('debt_settle:PAYABLE:');
+    if (t.type !== TransactionType.EXPENSE && !isDebtPaid) continue;
+    if (isCashMovementMarker(t)) continue;
 
     const amount = Math.abs(typeof t.amount === 'number' ? t.amount : t.amount.toNumber());
 
@@ -489,7 +494,7 @@ function calculateBudgetVsRealized(
   for (const t of transactions) {
     if (!t.categoryName) continue;
     if (t.type === TransactionType.TRANSFER || t.type === TransactionType.ALLOCATION) continue;
-    if (isInvoicePayment(t)) continue;
+    if (isCashMovementMarker(t)) continue;
 
     const amount = Math.abs(typeof t.amount === 'number' ? t.amount : t.amount.toNumber());
 
@@ -564,7 +569,7 @@ async function getHeatmapData(
       AND t.date >= ${monthStart}
       AND t.date <= ${monthEnd}
       AND (t.type = 'EXPENSE' OR (t.type = 'INCOME' AND a.type = 'CREDIT'))
-      AND (t."attachment_url" IS NULL OR t."attachment_url" NOT LIKE 'invoice_pay:%')
+      AND (t."attachment_url" IS NULL OR (t."attachment_url" NOT LIKE 'invoice_pay:%' AND t."attachment_url" NOT LIKE 'balance_adjust:%'))
     GROUP BY EXTRACT(DAY FROM t.date)
     ORDER BY day
   `;

@@ -323,12 +323,33 @@ export async function exportUserData(userId: string) {
       prisma.debt.findMany({ where: byHousehold, include: { settlements: true } }),
       prisma.notification.findMany({ where: { userId } }),
     ]);
+  // Rastreabilidade na exportacao: cada movimentacao com tipo legivel e
+  // origem/destino, sem marcador interno cru (debt_settle, invoice_pay,
+  // balance_adjust viram movementKind).
+  const accountName = new Map(accounts.map((a) => [a.id, a.name]));
+  const readableTransactions = transactions.map((t) => {
+    const marker = t.attachmentUrl ?? '';
+    const movementKind = marker.startsWith('debt_settle:RECEIVABLE:') ? 'REIMBURSEMENT_SETTLEMENT'
+      : marker.startsWith('debt_settle:PAYABLE:') ? 'DEBT_SETTLEMENT'
+      : marker.startsWith('invoice_pay:') ? 'INVOICE_PAYMENT'
+      : marker.startsWith('balance_adjust:') ? 'BALANCE_ADJUSTMENT'
+      : t.type;
+    const { attachmentUrl, importFingerprint: _fp, ...rest } = t;
+    return {
+      ...rest,
+      movementKind,
+      attachmentUrl: attachmentUrl && /^https?:\/\//.test(attachmentUrl) ? attachmentUrl : null,
+      accountName: t.accountId ? accountName.get(t.accountId) ?? null : null,
+      fromAccountName: t.fromAccountId ? accountName.get(t.fromAccountId) ?? null : null,
+      toAccountName: t.toAccountId ? accountName.get(t.toAccountId) ?? null : null,
+    };
+  });
   const { localPasswordHash: _hash, householdMembers, ...publicFields } = user;
   return {
     exportedAt: new Date().toISOString(),
     user: publicFields,
     memberships: householdMembers,
-    households, accounts, categories, transactions, budgets,
+    households, accounts, categories, transactions: readableTransactions, budgets,
     savingsGoals, recurringTransactions, debts, notifications,
   };
 }

@@ -1384,14 +1384,14 @@ export async function getTransactionSummary(query: TransactionSummaryQuery) {
   let expenses = 0;
 
   for (const t of transactions) {
-    // Exclude transfers and allocations from income/expense calculations
+    // Decisao de John em 13/12/2026: reembolso renda, divida paga despesa.
+    const marker = t.attachmentUrl ?? '';
+    if (marker.startsWith('debt_settle:RECEIVABLE:')) { income += Math.abs(t.amount.toNumber()); continue; }
+    if (marker.startsWith('debt_settle:PAYABLE:')) { expenses += Math.abs(t.amount.toNumber()); continue; }
     if (t.type === TransactionType.TRANSFER || t.type === TransactionType.ALLOCATION) {
       continue;
     }
-    
-    // Competência: card purchases count on the purchase date; paying the
-    // invoice is a transfer and never counts as expense.
-    if (isInvoicePayment(t)) {
+    if (isInvoicePayment(t) || marker.startsWith('balance_adjust:')) {
       continue;
     }
     
@@ -1450,7 +1450,10 @@ export async function getSpendingByCategory(query: TransactionSummaryQuery) {
       householdId,
       ...(dateFilter && { date: dateFilter }),
       categoryName: { in: expenseCategoryNames },
-      NOT: { attachmentUrl: { startsWith: 'invoice_pay:' } },
+      NOT: [
+        { attachmentUrl: { startsWith: 'invoice_pay:' } },
+        { attachmentUrl: { startsWith: 'balance_adjust:' } },
+      ],
     },
     _sum: {
       amount: true,
@@ -1724,7 +1727,7 @@ export async function getSpendingHeatmap(householdId: string, month?: string) {
       AND t.date >= ${monthStart}
       AND t.date <= ${monthEnd}
       AND (t.type = 'EXPENSE' OR (t.type = 'INCOME' AND a.type = 'CREDIT'))
-      AND (t."attachment_url" IS NULL OR t."attachment_url" NOT LIKE 'invoice_pay:%')
+      AND (t."attachment_url" IS NULL OR (t."attachment_url" NOT LIKE 'invoice_pay:%' AND t."attachment_url" NOT LIKE 'balance_adjust:%'))
     GROUP BY EXTRACT(DAY FROM t.date)
     ORDER BY day
   `;

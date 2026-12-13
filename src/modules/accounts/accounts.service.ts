@@ -818,6 +818,7 @@ export async function adjustBalance(
         date: new Date(),
         notes: `Previous balance: ${account.balance}, New balance: ${input.newBalance}`,
         paid: true, // Ajustes são sempre considerados pagos
+        attachmentUrl: `balance_adjust:${accountId}`,
       },
     });
 
