@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { toPublicUser } from '../src/modules/users/public-user.js';
 import { LOGGER_REDACT_PATHS } from '../src/shared/config/logger.js';
 import { createTransactionSchema } from '../src/modules/transactions/transactions.schema.js';
+import { updateUserPreferencesSchema } from '../src/modules/users/users.schema.js';
 
 test('public user never carries password hash or unknown fields', () => {
   const pub = toPublicUser({
@@ -27,6 +28,12 @@ test('attachmentUrl rejects script and reserved schemes', () => {
     assert.equal(createTransactionSchema.safeParse({ ...base, attachmentUrl: bad }).success, false, bad);
   }
   assert.equal(createTransactionSchema.safeParse({ ...base, attachmentUrl: 'https://exemplo.test/recibo' }).success, true);
+});
+
+test('preferences payload cannot grant premium to itself', () => {
+  const parsed = updateUserPreferencesSchema.parse({ isPremium: true, theme: 'dark' });
+  assert.equal('isPremium' in parsed, false);
+  assert.equal(parsed.theme, 'dark');
 });
 
 // Integration against the disposable PostgreSQL in CI.

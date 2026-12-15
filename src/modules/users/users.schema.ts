@@ -35,7 +35,7 @@ export const dashboardPreferencesSchema = z.object({
  */
 export const updateUserPreferencesSchema = z.object({
   displayName: z.string().min(1).max(100).optional(),
-  isPremium: z.boolean().optional(),
+  // isPremium is granted by the server only, never by user preferences.
   onboardingCompleted: z.boolean().optional(),
   onboardingRestartedAt: z.coerce.date().optional().nullable(),
   theme: z.enum(['light', 'dark']).optional(),

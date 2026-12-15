@@ -83,7 +83,6 @@ export async function updateUserPreferences(
   // Prepare update data
   const updateData: any = {
     ...(input.displayName !== undefined && { displayName: input.displayName }),
-    ...(input.isPremium !== undefined && { isPremium: input.isPremium }),
     ...(input.onboardingCompleted !== undefined && {
       onboardingCompleted: input.onboardingCompleted,
     }),
